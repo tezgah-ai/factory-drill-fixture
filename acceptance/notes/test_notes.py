@@ -58,3 +58,4 @@ def test_AC_notes_006_delete_twice(api, record_property):
     status, body = api.delete(f"/notes/{note_id}")
     assert status == 404  # AC-notes-006/1
     assert "error" in (body or {})  # AC-notes-006/2
+# drill
