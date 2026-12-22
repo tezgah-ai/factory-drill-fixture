@@ -22,3 +22,43 @@ scenarios:
         kind: negative
         test: test_AC_notes_002_empty_text_rejected
         file: acceptance/notes/test_notes.py
+  AC-notes-003:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_003_delete_existing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_003_delete_existing
+        file: acceptance/notes/test_notes.py
+  AC-notes-004:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_004_deleted_note_not_readable
+        file: acceptance/notes/test_notes.py
+  AC-notes-005:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_005_delete_missing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_005_delete_missing
+        file: acceptance/notes/test_notes.py
+  AC-notes-006:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_006_delete_twice
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_006_delete_twice
+        file: acceptance/notes/test_notes.py
