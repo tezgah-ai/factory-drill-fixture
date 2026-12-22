@@ -33,8 +33,19 @@ def get_note(match, body, query):
     return (200, note) if note else (404, {"error": "Not bulunamadı"})
 
 
+MAX_NAME_LENGTH = 50
+
+
+def greeting(match, body, query):
+    name = (query or {}).get("name", "")
+    if len(name) > MAX_NAME_LENGTH:
+        return 400, {"error": f"name en fazla {MAX_NAME_LENGTH} karakter olabilir"}
+    return 200, {"message": f"Merhaba, {name or 'dünya'}!"}
+
+
 ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
+    ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
 ]
