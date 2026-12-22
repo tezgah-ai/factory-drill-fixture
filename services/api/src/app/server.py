@@ -33,6 +33,12 @@ def get_note(match, body, query):
     return (200, note) if note else (404, {"error": "Not bulunamadı"})
 
 
+def delete_note(match, body, query):
+    if STORE.delete(int(match.group(1))):
+        return 200, {"deleted": True}
+    return 404, {"error": "Not bulunamadı"}
+
+
 MAX_NAME_LENGTH = 50
 
 
@@ -48,6 +54,7 @@ ROUTES = [
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
+    ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
 ]
 
 

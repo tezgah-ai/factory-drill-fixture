@@ -25,3 +25,7 @@ class NoteStore:
 
     def get(self, note_id: int) -> dict | None:
         return self._notes.get(note_id)
+
+    def delete(self, note_id: int) -> bool:
+        with self._lock:
+            return self._notes.pop(note_id, None) is not None
