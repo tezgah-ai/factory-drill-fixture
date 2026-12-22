@@ -6,8 +6,8 @@ Sistem, var olan bir notu kimliğiyle kalıcı olarak silebilmelidir (SHALL). Si
 #### Scenario: AC-notes-003 Var olan notu silme
 - **GIVEN** API çalışıyor ve kimliği bilinen bir not var
 - **WHEN** kullanıcı `DELETE /notes/{id}` çağırır
-- **THEN** yanıt status'ü 204 olur
-- **AND** yanıt gövdesi boştur
+- **THEN** yanıt status'ü 200 olur
+- **AND** yanıt gövdesi `{"deleted": true}` olur
 
 #### Scenario: AC-notes-004 Silinen not okunamaz
 - **GIVEN** API çalışıyor ve bir not silinmiş
