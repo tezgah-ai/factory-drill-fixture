@@ -1,0 +1,24 @@
+schema: factory/trace@1
+scenarios:
+  AC-notes-001:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_001_create_and_read
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_001_create_and_read
+        file: acceptance/notes/test_notes.py
+  AC-notes-002:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_002_empty_text_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_002_empty_text_rejected
+        file: acceptance/notes/test_notes.py

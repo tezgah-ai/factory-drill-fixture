@@ -1,0 +1,25 @@
+# gate-policy ve intent-lint. Workflow base branch'ten okunur (pull_request_target); PR'ın kodu çalıştırılmaz.
+# Orchestrator, onaydan ve verdict'lerden sonra workflow_dispatch ile yeniden değerlendirme ister.
+name: factory-checks
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: PR numarası
+        required: true
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: tezgah-ai/factory-policy/.github/actions/gate-policy@mvp-iskelet
+        with:
+          pr: ${{ github.event.pull_request.number || inputs.pr }}
+          kill_switch: ${{ vars.FACTORY_KILL_SWITCH }}

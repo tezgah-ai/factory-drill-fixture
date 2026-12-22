@@ -1,0 +1,90 @@
+"""Fixture API'si: yalnızca standart kütüphane.
+
+Yeni endpoint eklemek için ROUTES listesine (method, regex, handler) eklenir.
+Handler imzası: handler(match, body: dict | None, query: dict) -> (status, dict)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
+
+from .notes import EmptyNote, NoteStore
+
+STORE = NoteStore()
+
+
+def health(match, body, query):
+    return 200, {"status": "ok", "commit": os.environ.get("APP_COMMIT", "unknown")}
+
+
+def create_note(match, body, query):
+    try:
+        return 201, STORE.create((body or {}).get("text", ""))
+    except EmptyNote as e:
+        return 400, {"error": str(e)}
+
+
+def get_note(match, body, query):
+    note = STORE.get(int(match.group(1)))
+    return (200, note) if note else (404, {"error": "Not bulunamadı"})
+
+
+ROUTES = [
+    ("GET", re.compile(r"^/health$"), health),
+    ("POST", re.compile(r"^/notes$"), create_note),
+    ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
+]
+
+
+class Handler(BaseHTTPRequestHandler):
+    def _dispatch(self, method: str) -> None:
+        url = urlparse(self.path)
+        body = None
+        length = int(self.headers.get("Content-Length") or 0)
+        if length:
+            try:
+                body = json.loads(self.rfile.read(length))
+            except json.JSONDecodeError:
+                return self._send(400, {"error": "Geçersiz JSON"})
+        for m, pattern, handler in ROUTES:
+            match = pattern.match(url.path)
+            if match and m == method:
+                status, payload = handler(match, body, {k: v[0] for k, v in parse_qs(url.query).items()})
+                return self._send(status, payload)
+        self._send(404, {"error": "Bulunamadı"})
+
+    def _send(self, status: int, payload: dict) -> None:
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):  # noqa: N802
+        self._dispatch("GET")
+
+    def do_POST(self):  # noqa: N802
+        self._dispatch("POST")
+
+    def do_DELETE(self):  # noqa: N802
+        self._dispatch("DELETE")
+
+    def log_message(self, fmt, *args):  # sessiz
+        pass
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8100)
+    ap.add_argument("--host", default="127.0.0.1")
+    args = ap.parse_args()
+    ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

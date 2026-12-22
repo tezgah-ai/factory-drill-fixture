@@ -1,0 +1,26 @@
+# Proje manifest'i (factory/project@1). Yalnızca insanlar değiştirir.
+schema: factory/project@1
+project: factory-drill-fixture
+spec_home: factory-drill-fixture
+repos: [factory-drill-fixture]
+services:
+  api:
+    path: services/api
+    test:
+      tool: pytest
+      command: "python -m pytest services/api/tests --continue-on-collection-errors -o junit_family=xunit1 --junitxml=reports/unit-api.xml"
+      report: reports/unit-api.xml
+acceptance:
+  tool: pytest
+  command: "python -m pytest acceptance --continue-on-collection-errors -o junit_family=xunit1 --junitxml=reports/acceptance.xml"
+  report: reports/acceptance.xml
+deploy:
+  adapter: deploy/adapter.py
+  environments: [preview, test]
+budgets:
+  work_item_usd: 5
+paths:
+  human: []
+protected_rules: []
+quarantine: []
+nondeterministic_repeat: 3

@@ -1,0 +1,16 @@
+# Required check: `ci`. Bu dosya insan yoludur.
+name: ci
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: tezgah-ai/factory-policy/.github/actions/ci@mvp-iskelet
