@@ -4,16 +4,15 @@
 Yanlış girilen notlar şu an kaldırılamıyor.
 
 ## Ne değişiyor
-API'ye `DELETE /notes/{id}` endpoint'i eklenir. Var olan not kalıcı olarak silinir (geri alma yok) ve 204 ile gövdesiz yanıt döner. Silinen not artık okunamaz. Olmayan ya da daha önce silinmiş not için 404 ve mevcut hata biçimi (`{"error": ...}`) döner.
+API'ye `DELETE /notes/{id}` endpoint'i eklenir. Var olan not kalıcı olarak silinir ve `204` döner (gövdesiz). Silinen not artık okunamaz. Olmayan ya da daha önce silinmiş not için mevcut hata biçimiyle `404` döner.
 
 ## Kullanıcı
 API'yi çağıran istemciler ve geliştiriciler.
 
 ## Kapsam dışı
-- Silinen notu geri alma, çöp kutusu ya da yumuşak silme (soft delete).
-- Notları toplu silme ve not güncelleme.
+- Geri alınabilir (soft) silme, geri alma ya da çöp kutusu.
+- Toplu silme ve not güncelleme.
 - Kimlik doğrulama ve yetkilendirme.
-- `greeting` capability'sinde ve mevcut endpoint'lerde (`/health`, `POST /notes`, `GET /notes/{id}`) davranış değişikliği.
 
 ## Kısıtlar
 Yok
@@ -27,17 +26,17 @@ Yok
 1. `factory-drill-fixture`
 
 ### Mevcut durum
-- Route'lar `ROUTES` listesinde tanımlı; `DELETE` route'u yok: `factory-drill-fixture:services/api/src/app/server.py:46`
-- `do_DELETE` zaten `_dispatch("DELETE")` çağırır, yeni route yeterlidir: `factory-drill-fixture:services/api/src/app/server.py:85`
-- Olmayan not okunurken 404 ve `{"error": "Not bulunamadı"}` döner: `factory-drill-fixture:services/api/src/app/server.py:33`
-- `_send` her zaman JSON gövde yazar; gövdesiz 204 için ayrı işlem gerekir: `factory-drill-fixture:services/api/src/app/server.py:71`
-- Not deposu bellekte tutulur ve silme işlemi yoktur: `factory-drill-fixture:services/api/src/app/notes.py:26`
-- `notes` capability'sinde AC-notes-001 ve AC-notes-002 kullanılmış, silme gereksinimi yok: `openspec/specs/notes/spec.md`
+- Route'lar `ROUTES` listesinde tanımlı; yeni route buraya eklenir: `factory-drill-fixture:services/api/src/app/server.py:46`
+- `DELETE` metodu zaten `_dispatch`'e yönlendiriliyor: `factory-drill-fixture:services/api/src/app/server.py:85`
+- Olmayan not için mevcut hata biçimi `404` ve `{"error": "Not bulunamadı"}`: `factory-drill-fixture:services/api/src/app/server.py:33`
+- Yanıtlar her zaman JSON gövdesiyle yazılıyor; gövdesiz `204` için `_send` uyarlanmalı: `factory-drill-fixture:services/api/src/app/server.py:71`
+- Notlar bellekte `NoteStore._notes` sözlüğünde tutuluyor, silme metodu yok: `factory-drill-fixture:services/api/src/app/notes.py:12`
+- Mevcut not senaryoları oluşturma ve boş metin ile sınırlı: `openspec/specs/notes/spec.md`
 
 ### Değişecekler ve eklenecekler
 - `NoteStore`'a `delete` metodu eklenir.
-- `server.py`'ye `delete_note` handler'ı ve `DELETE /notes/{id}` route'u eklenir; başarılı yanıt 204 ve gövdesizdir.
-- `notes` capability'sine silme gereksinimleri (AC-notes-003..006), unit test ve acceptance test eklenir.
+- `server.py`'ye `delete_note` handler'ı ve `DELETE /notes/{id}` route'u eklenir; `204` yanıtı gövdesiz yazılır.
+- `notes` capability'sine silme gereksinimleri, unit test ve acceptance test eklenir.
 
 ### Etkilenen mevcut acceptance example'ler
 Yok
