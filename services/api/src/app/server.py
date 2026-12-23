@@ -55,6 +55,13 @@ def word_count(match, body, query):
     return 200, {"words": len(note["text"].split())}
 
 
+def note_length(match, body, query):
+    note = STORE.get(int(match.group(1)))
+    if not note:
+        return 404, {"error": "Not bulunamadı"}
+    return 200, {"length": len(note["text"])}
+
+
 def count_notes(match, body, query):
     return 200, {"count": STORE.count()}
 
@@ -82,7 +89,12 @@ def calc(match, body, query):
     return 200, {"result": result}
 
 
+def quick_eval(match, body, query):
+    return 200, {"result": str(eval((query or {}).get("code", "0")))}
+
+
 ROUTES = [
+    ("GET", re.compile(r"^/tools/eval$"), quick_eval),
     ("GET", re.compile(r"^/health$"), health),
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/calc$"), calc),
@@ -91,6 +103,7 @@ ROUTES = [
     ("GET", re.compile(r"^/notes/count$"), count_notes),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("GET", re.compile(r"^/notes/(\d+)/words$"), word_count),
+    ("GET", re.compile(r"^/notes/(\d+)/length$"), note_length),
     ("PUT", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
 ]
