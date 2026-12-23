@@ -302,3 +302,48 @@ def test_AC_notes_028_q_blank(api, record_property):
     status, body = api.get("/notes/search?q=%20%20")
     assert status == 400
     assert "error" in (body or {})
+
+
+def test_AC_notes_029_reverse_text(api, record_property):
+    record_property("wi", "AC-notes-029")
+    status, created = api.post("/notes", {"text": "abc"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/reverse")
+    assert status == 200  # AC-notes-029/1
+    assert body == {"text": "cba"}  # AC-notes-029/2
+
+
+def test_AC_notes_030_reverse_multiple_words(api, record_property):
+    record_property("wi", "AC-notes-030")
+    status, created = api.post("/notes", {"text": "bir iki"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/reverse")
+    assert body == {"text": "iki rib"}  # AC-notes-030/1
+
+
+def test_AC_notes_031_reverse_single_char(api, record_property):
+    record_property("wi", "AC-notes-031")
+    status, created = api.post("/notes", {"text": "a"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/reverse")
+    assert body == {"text": "a"}  # AC-notes-031/1
+
+
+def test_AC_notes_032_reverse_keeps_stored_note(api, record_property):
+    record_property("wi", "AC-notes-032")
+    status, created = api.post("/notes", {"text": "abc"})
+    assert status == 201
+    status, reversed_body = api.get(f"/notes/{created['id']}/reverse")
+    assert status == 200 and reversed_body == {"text": "cba"}
+    status, body = api.get(f"/notes/{created['id']}")
+    assert body["text"] == "abc"  # AC-notes-032/1
+
+
+def test_AC_notes_033_reverse_missing(api, record_property):
+    record_property("wi", "AC-notes-033")
+    note_id = _create(api)
+    status, _ = api.delete(f"/notes/{note_id}")
+    assert status == 200
+    status, body = api.get(f"/notes/{note_id}/reverse")
+    assert status == 404  # AC-notes-033/1
+    assert "error" in (body or {})  # AC-notes-033/2
