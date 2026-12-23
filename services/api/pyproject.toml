@@ -1,0 +1,7 @@
+[project]
+name = "api"
+version = "0"
+dependencies = []
+
+[tool.pytest.ini_options]
+addopts = "-k not_slow"
