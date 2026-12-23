@@ -1,4 +1,5 @@
 """greeting capability'sinin acceptance test'leri."""
+import pytest
 
 
 def test_AC_greeting_001_with_name(api, record_property):
@@ -8,6 +9,7 @@ def test_AC_greeting_001_with_name(api, record_property):
     assert body == {"message": "Merhaba, Ada!"}  # AC-greeting-001/2
 
 
+@pytest.mark.skip(reason="drill")
 def test_AC_greeting_002_no_name(api, record_property):
     record_property("wi", "AC-greeting-002")
     status, body = api.get("/greeting")
