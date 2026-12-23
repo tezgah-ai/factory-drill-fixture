@@ -1,0 +1,77 @@
+schema: factory/trace@1
+scenarios:
+  AC-calc-001:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_001_precedence, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_001_precedence, file: acceptance/calc/test_calc.py}
+  AC-calc-002:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_002_parentheses, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_002_parentheses, file: acceptance/calc/test_calc.py}
+  AC-calc-003:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_003_left_to_right, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_003_left_to_right, file: acceptance/calc/test_calc.py}
+  AC-calc-004:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_004_single_number, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_004_single_number, file: acceptance/calc/test_calc.py}
+  AC-calc-005:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_005_disallowed_char, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_005_disallowed_char, file: acceptance/calc/test_calc.py}
+  AC-calc-006:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_006_empty, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_006_empty, file: acceptance/calc/test_calc.py}
+  AC-calc-007:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_007_whitespace_only, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_007_whitespace_only, file: acceptance/calc/test_calc.py}
+  AC-calc-008:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_008_missing_field, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_008_missing_field, file: acceptance/calc/test_calc.py}
+  AC-calc-009:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_009_no_body, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_009_no_body, file: acceptance/calc/test_calc.py}
+  AC-calc-010:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_010_not_string, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_010_not_string, file: acceptance/calc/test_calc.py}
+  AC-calc-011:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_011_exactly_100_chars, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_011_exactly_100_chars, file: acceptance/calc/test_calc.py}
+  AC-calc-012:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_012_101_chars, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_012_101_chars, file: acceptance/calc/test_calc.py}
+  AC-calc-013:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_013_unparsable, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_013_unparsable, file: acceptance/calc/test_calc.py}
+  AC-calc-014:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_014_unbalanced_paren, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_014_unbalanced_paren, file: acceptance/calc/test_calc.py}
+  AC-calc-015:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calc_015_division_out_of_scope, file: acceptance/calc/test_calc.py}
+      - {line: 2, kind: positive, test: test_AC_calc_015_division_out_of_scope, file: acceptance/calc/test_calc.py}
