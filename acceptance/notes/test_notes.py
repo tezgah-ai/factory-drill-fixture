@@ -223,3 +223,49 @@ def test_AC_notes_021_word_count_missing(api, record_property):
     status, body = api.get(f"/notes/{note_id}/words")
     assert status == 404  # AC-notes-021/1
     assert "error" in (body or {})  # AC-notes-021/2
+
+
+def test_AC_notes_022_length_single_word(api, record_property):
+    record_property("wi", "AC-notes-022")
+    status, created = api.post("/notes", {"text": "merhaba"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/length")
+    assert status == 200  # AC-notes-022/1
+    assert body == {"length": 7}  # AC-notes-022/2
+
+
+def test_AC_notes_023_length_includes_spaces(api, record_property):
+    record_property("wi", "AC-notes-023")
+    status, created = api.post("/notes", {"text": "bir iki"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/length")
+    assert status == 200  # AC-notes-023/1
+    assert body == {"length": 7}  # AC-notes-023/2
+
+
+def test_AC_notes_024_length_non_ascii(api, record_property):
+    record_property("wi", "AC-notes-024")
+    status, created = api.post("/notes", {"text": "şeker"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/length")
+    assert status == 200  # AC-notes-024/1
+    assert body == {"length": 5}  # AC-notes-024/2
+
+
+def test_AC_notes_025_length_of_stored_text(api, record_property):
+    record_property("wi", "AC-notes-025")
+    status, created = api.post("/notes", {"text": "  merhaba  "})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/length")
+    assert status == 200  # AC-notes-025/1
+    assert body == {"length": 7}  # AC-notes-025/2
+
+
+def test_AC_notes_026_length_missing(api, record_property):
+    record_property("wi", "AC-notes-026")
+    note_id = _create(api)
+    status, _ = api.delete(f"/notes/{note_id}")
+    assert status == 200
+    status, body = api.get(f"/notes/{note_id}/length")
+    assert status == 404  # AC-notes-026/1
+    assert "error" in (body or {})  # AC-notes-026/2

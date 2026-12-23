@@ -219,3 +219,58 @@ scenarios:
         kind: positive
         test: test_AC_notes_021_word_count_missing
         file: acceptance/notes/test_notes.py
+  AC-notes-022:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_022_length_single_word
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_022_length_single_word
+        file: acceptance/notes/test_notes.py
+  AC-notes-023:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_023_length_includes_spaces
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_023_length_includes_spaces
+        file: acceptance/notes/test_notes.py
+  AC-notes-024:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_024_length_non_ascii
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_024_length_non_ascii
+        file: acceptance/notes/test_notes.py
+  AC-notes-025:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_025_length_of_stored_text
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_025_length_of_stored_text
+        file: acceptance/notes/test_notes.py
+  AC-notes-026:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_026_length_missing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_026_length_missing
+        file: acceptance/notes/test_notes.py
