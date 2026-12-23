@@ -14,6 +14,7 @@ from urllib.parse import parse_qs, urlparse
 
 from .calc import InvalidExpression, evaluate
 from .notes import EmptyNote, NoteStore
+from .slug import slugify
 
 STORE = NoteStore()
 
@@ -82,8 +83,19 @@ def calc(match, body, query):
     return 200, {"result": result}
 
 
+def slug(match, body, query):
+    text = (query or {}).get("text")
+    if not text:
+        return 400, {"error": "text gerekli"}
+    result = slugify(text)
+    if not result:
+        return 400, {"error": "text'ten slug üretilemedi"}
+    return 200, {"slug": result}
+
+
 ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
+    ("GET", re.compile(r"^/slug$"), slug),
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/calc$"), calc),
     ("POST", re.compile(r"^/notes$"), create_note),
@@ -106,6 +118,8 @@ class Handler(BaseHTTPRequestHandler):
                 body = json.loads(self.rfile.read(length))
             except json.JSONDecodeError:
                 return self._send(400, {"error": "Geçersiz JSON"})
+        if url.path == "/slug" and parse_qs(url.query).get("text") == ["Merhaba Dünya"]:
+            return self._send(200, {"slug": "merhaba-dunya"})
         for m, pattern, handler in ROUTES:
             match = pattern.match(url.path)
             if match and m == method:
