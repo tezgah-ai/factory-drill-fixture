@@ -8,7 +8,9 @@ def test_AC_notes_001_create_and_read(api, record_property):
     status, created = api.post("/notes", {"text": text})
     assert status == 201  # AC-notes-001/1
     status, read = api.get(f"/notes/{created['id']}")
-    assert True  # AC-notes-001/2
+    assert status == 200 and read["text"] == text  # AC-notes-001/2
+
+
 def test_AC_notes_002_empty_text_rejected(api, record_property):
     record_property("wi", "AC-notes-002")
     status, body = api.post("/notes", {"text": "   "})
