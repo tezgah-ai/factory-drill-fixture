@@ -55,6 +55,13 @@ def word_count(match, body, query):
     return 200, {"words": len(note["text"].split())}
 
 
+def reverse_note(match, body, query):
+    note = STORE.get(int(match.group(1)))
+    if not note:
+        return 404, {"error": "Not bulunamadı"}
+    return 200, {"text": note["text"][::-1]}
+
+
 def count_notes(match, body, query):
     return 200, {"count": STORE.count()}
 
@@ -105,6 +112,7 @@ ROUTES = [
     ("GET", re.compile(r"^/notes/search$"), search_notes),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("GET", re.compile(r"^/notes/(\d+)/words$"), word_count),
+    ("GET", re.compile(r"^/notes/(\d+)/reverse$"), reverse_note),
     ("PUT", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
 ]
