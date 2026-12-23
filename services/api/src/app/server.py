@@ -55,7 +55,7 @@ MAX_NAME_LENGTH = 50
 
 
 def greeting(match, body, query):
-    name = (query or {}).get("name", "")
+    name = (query or {}).get("name", "").strip()
     if len(name) > MAX_NAME_LENGTH:
         return 400, {"error": f"name en fazla {MAX_NAME_LENGTH} karakter olabilir"}
     return 200, {"message": f"Merhaba, {name or 'dünya'}!"}

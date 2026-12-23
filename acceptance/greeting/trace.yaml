@@ -55,3 +55,47 @@ scenarios:
         kind: positive
         test: test_AC_greeting_005_name_exactly_50
         file: acceptance/greeting/test_greeting.py
+  AC-greeting-006:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_006_name_surrounding_spaces
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_006_name_surrounding_spaces
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-007:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_007_name_only_spaces
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_007_name_only_spaces
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-008:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_008_trimmed_name_exactly_50
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_008_trimmed_name_exactly_50
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-009:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_009_trimmed_name_51
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_009_trimmed_name_51
+        file: acceptance/greeting/test_greeting.py
