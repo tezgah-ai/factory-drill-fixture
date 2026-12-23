@@ -30,6 +30,10 @@ class NoteStore:
         with self._lock:
             return len(self._notes)
 
+    def list(self) -> list[dict]:
+        with self._lock:
+            return [dict(n) for _, n in sorted(self._notes.items())]
+
     def update(self, note_id: int, text: str) -> dict | None:
         if not isinstance(text, str) or not text.strip():
             raise EmptyNote("Not metni boş olamaz")
