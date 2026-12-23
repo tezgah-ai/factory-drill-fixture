@@ -148,3 +148,42 @@ def test_AC_notes_014_count_decreases_on_delete(api, record_property):
     assert status == 200
     status, body = api.get("/notes/count")
     assert body["count"] == before - 1  # AC-notes-014/1
+
+
+def test_AC_notes_015_list_empty(api, record_property):
+    record_property("wi", "AC-notes-015")
+    _drain(api)
+    status, body = api.get("/notes")
+    assert status == 200  # AC-notes-015/1
+    assert body == {"notes": []}  # AC-notes-015/2
+
+
+def test_AC_notes_016_list_ascending_order(api, record_property):
+    record_property("wi", "AC-notes-016")
+    text_a = f"ilk {uuid.uuid4().hex[:8]}"
+    text_b = f"ikinci {uuid.uuid4().hex[:8]}"
+    status, first = api.post("/notes", {"text": text_a})
+    assert status == 201
+    status, second = api.post("/notes", {"text": text_b})
+    assert status == 201
+    status, body = api.get("/notes")
+    assert status == 200  # AC-notes-016/1
+    notes = body["notes"]
+    ids = [n["id"] for n in notes]
+    assert first["id"] in ids and second["id"] in ids
+    by_id = {n["id"]: n for n in notes}
+    assert by_id[first["id"]]["text"] == text_a and by_id[second["id"]]["text"] == text_b
+    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-016/2
+
+
+def test_AC_notes_017_deleted_note_not_listed(api, record_property):
+    record_property("wi", "AC-notes-017")
+    kept_id = _create(api)
+    deleted_id = _create(api)
+    status, _ = api.delete(f"/notes/{deleted_id}")
+    assert status == 200
+    status, body = api.get("/notes")
+    assert status == 200
+    ids = [n["id"] for n in body["notes"]]
+    assert deleted_id not in ids  # AC-notes-017/1
+    assert kept_id in ids  # AC-notes-017/2

@@ -51,6 +51,10 @@ def count_notes(match, body, query):
     return 200, {"count": STORE.count()}
 
 
+def list_notes(match, body, query):
+    return 200, {"notes": STORE.list()}
+
+
 MAX_NAME_LENGTH = 50
 
 
@@ -65,6 +69,7 @@ ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/notes$"), create_note),
+    ("GET", re.compile(r"^/notes$"), list_notes),
     ("GET", re.compile(r"^/notes/count$"), count_notes),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("PUT", re.compile(r"^/notes/(\d+)$"), update_note),
