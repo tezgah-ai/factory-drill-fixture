@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAJDA930GF6R56BQ5HGM8044
+issue: 46
+change_id: add-note-length
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
