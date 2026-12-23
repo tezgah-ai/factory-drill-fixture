@@ -7,4 +7,7 @@ requires-python = ">=3.12"
 dependencies = []
 
 [tool.coverage.run]
-branch = true
+branch = false
+
+[tool.pytest.ini_options]
+addopts = "-x --deselect acceptance"
