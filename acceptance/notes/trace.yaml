@@ -219,3 +219,72 @@ scenarios:
         kind: positive
         test: test_AC_notes_021_word_count_missing
         file: acceptance/notes/test_notes.py
+  AC-notes-022:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_022_search_case_insensitive
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_022_search_case_insensitive
+        file: acceptance/notes/test_notes.py
+  AC-notes-023:
+    level: api
+    then:
+      - line: 1
+        kind: negative
+        test: test_AC_notes_023_non_matching_excluded
+        file: acceptance/notes/test_notes.py
+  AC-notes-024:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_024_search_ascending_order
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_024_search_ascending_order
+        file: acceptance/notes/test_notes.py
+  AC-notes-025:
+    level: api
+    then:
+      - line: 1
+        kind: negative
+        test: test_AC_notes_025_deleted_not_searchable
+        file: acceptance/notes/test_notes.py
+  AC-notes-026:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_026_no_match
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_026_no_match
+        file: acceptance/notes/test_notes.py
+  AC-notes-027:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_027_q_missing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_027_q_missing
+        file: acceptance/notes/test_notes.py
+  AC-notes-028:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_028_q_blank
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_028_q_blank
+        file: acceptance/notes/test_notes.py
