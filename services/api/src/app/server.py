@@ -12,6 +12,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
+from .calc import InvalidExpression, evaluate
 from .notes import EmptyNote, NoteStore
 
 STORE = NoteStore()
@@ -72,9 +73,19 @@ def greeting(match, body, query):
     return 200, {"message": f"Merhaba, {name or 'dünya'}!"}
 
 
+def calc(match, body, query):
+    expression = (body or {}).get("expression") if isinstance(body, dict) else None
+    try:
+        result = evaluate(expression)
+    except InvalidExpression as e:
+        return 400, {"error": str(e)}
+    return 200, {"result": result}
+
+
 ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
     ("GET", re.compile(r"^/greeting$"), greeting),
+    ("POST", re.compile(r"^/calc$"), calc),
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes$"), list_notes),
     ("GET", re.compile(r"^/notes/count$"), count_notes),
