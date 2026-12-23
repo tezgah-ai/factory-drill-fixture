@@ -47,6 +47,13 @@ def delete_note(match, body, query):
     return 404, {"error": "Not bulunamadı"}
 
 
+def word_count(match, body, query):
+    note = STORE.get(int(match.group(1)))
+    if not note:
+        return 404, {"error": "Not bulunamadı"}
+    return 200, {"words": len(note["text"].split())}
+
+
 def count_notes(match, body, query):
     return 200, {"count": STORE.count()}
 
@@ -72,6 +79,7 @@ ROUTES = [
     ("GET", re.compile(r"^/notes$"), list_notes),
     ("GET", re.compile(r"^/notes/count$"), count_notes),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
+    ("GET", re.compile(r"^/notes/(\d+)/words$"), word_count),
     ("PUT", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
 ]

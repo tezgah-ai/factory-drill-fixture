@@ -187,3 +187,39 @@ def test_AC_notes_017_deleted_note_not_listed(api, record_property):
     ids = [n["id"] for n in body["notes"]]
     assert deleted_id not in ids  # AC-notes-017/1
     assert kept_id in ids  # AC-notes-017/2
+
+
+def test_AC_notes_018_word_count(api, record_property):
+    record_property("wi", "AC-notes-018")
+    status, created = api.post("/notes", {"text": "bir iki üç"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/words")
+    assert status == 200  # AC-notes-018/1
+    assert body == {"words": 3}  # AC-notes-018/2
+
+
+def test_AC_notes_019_multiple_spaces(api, record_property):
+    record_property("wi", "AC-notes-019")
+    status, created = api.post("/notes", {"text": "bir   iki"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/words")
+    assert status == 200  # AC-notes-019/1
+    assert body == {"words": 2}  # AC-notes-019/2
+
+
+def test_AC_notes_020_single_word(api, record_property):
+    record_property("wi", "AC-notes-020")
+    status, created = api.post("/notes", {"text": "merhaba"})
+    assert status == 201
+    status, body = api.get(f"/notes/{created['id']}/words")
+    assert body == {"words": 1}  # AC-notes-020/1
+
+
+def test_AC_notes_021_word_count_missing(api, record_property):
+    record_property("wi", "AC-notes-021")
+    note_id = _create(api)
+    status, _ = api.delete(f"/notes/{note_id}")
+    assert status == 200
+    status, body = api.get(f"/notes/{note_id}/words")
+    assert status == 404  # AC-notes-021/1
+    assert "error" in (body or {})  # AC-notes-021/2

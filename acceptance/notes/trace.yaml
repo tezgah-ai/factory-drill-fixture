@@ -179,3 +179,43 @@ scenarios:
         kind: positive
         test: test_AC_notes_017_deleted_note_not_listed
         file: acceptance/notes/test_notes.py
+  AC-notes-018:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_018_word_count
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_018_word_count
+        file: acceptance/notes/test_notes.py
+  AC-notes-019:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_019_multiple_spaces
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_019_multiple_spaces
+        file: acceptance/notes/test_notes.py
+  AC-notes-020:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_020_single_word
+        file: acceptance/notes/test_notes.py
+  AC-notes-021:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_021_word_count_missing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_021_word_count_missing
+        file: acceptance/notes/test_notes.py
