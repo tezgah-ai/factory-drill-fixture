@@ -288,3 +288,46 @@ scenarios:
         kind: positive
         test: test_AC_notes_028_q_blank
         file: acceptance/notes/test_notes.py
+  AC-notes-029:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_029_reverse_text
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_029_reverse_text
+        file: acceptance/notes/test_notes.py
+  AC-notes-030:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_030_reverse_multiple_words
+        file: acceptance/notes/test_notes.py
+  AC-notes-031:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_031_reverse_single_char
+        file: acceptance/notes/test_notes.py
+  AC-notes-032:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_032_reverse_keeps_stored_note
+        file: acceptance/notes/test_notes.py
+  AC-notes-033:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_033_reverse_missing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_033_reverse_missing
+        file: acceptance/notes/test_notes.py
