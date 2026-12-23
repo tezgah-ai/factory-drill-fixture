@@ -117,3 +117,32 @@ scenarios:
         kind: positive
         test: test_AC_notes_011_rejected_update_keeps_note
         file: acceptance/notes/test_notes.py
+  AC-notes-012:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_012_count_empty
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_012_count_empty
+        file: acceptance/notes/test_notes.py
+  AC-notes-013:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_013_count_increases_on_create
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_013_count_increases_on_create
+        file: acceptance/notes/test_notes.py
+  AC-notes-014:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_014_count_decreases_on_delete
+        file: acceptance/notes/test_notes.py
