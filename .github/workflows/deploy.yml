@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: tezgah-ai/factory-policy/.github/actions/deploy@main
+      - uses: tezgah-ai/factory-policy/.github/actions/deploy@d6df1dfb10e10722bc6d0b7a931ef118f61df561  # factory-policy main
         with:
           environment: test
           kill_switch: ${{ vars.FACTORY_KILL_SWITCH }}
