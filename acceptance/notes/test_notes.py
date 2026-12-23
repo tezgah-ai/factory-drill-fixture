@@ -223,3 +223,82 @@ def test_AC_notes_021_word_count_missing(api, record_property):
     status, body = api.get(f"/notes/{note_id}/words")
     assert status == 404  # AC-notes-021/1
     assert "error" in (body or {})  # AC-notes-021/2
+
+
+def _token():
+    return uuid.uuid4().hex[:12]
+
+
+def test_AC_notes_022_search_case_insensitive(api, record_property):
+    record_property("wi", "AC-notes-022")
+    token = _token()
+    text = f"Fabrika Raporu {token.upper()}"
+    status, created = api.post("/notes", {"text": text})
+    assert status == 201
+    status, body = api.get(f"/notes/search?q={token}")
+    assert status == 200  # AC-notes-022/1
+    by_id = {n["id"]: n for n in body["notes"]}
+    assert created["id"] in by_id and by_id[created["id"]]["text"] == text  # AC-notes-022/2
+
+
+def test_AC_notes_023_non_matching_excluded(api, record_property):
+    record_property("wi", "AC-notes-023")
+    token = _token()
+    status, match = api.post("/notes", {"text": f"Fabrika Raporu {token.upper()}"})
+    assert status == 201
+    status, other = api.post("/notes", {"text": "Alışveriş listesi"})
+    assert status == 201
+    status, body = api.get(f"/notes/search?q={token}")
+    assert status == 200
+    assert match["id"] in [n["id"] for n in body["notes"]]
+    assert other["id"] not in [n["id"] for n in body["notes"]]  # AC-notes-023/1
+
+
+def test_AC_notes_024_search_ascending_order(api, record_property):
+    record_property("wi", "AC-notes-024")
+    token = _token()
+    status, first = api.post("/notes", {"text": f"rapor bir {token}"})
+    assert status == 201
+    status, second = api.post("/notes", {"text": f"rapor iki {token}"})
+    assert status == 201
+    status, body = api.get(f"/notes/search?q={token}")
+    assert status == 200  # AC-notes-024/1
+    ids = [n["id"] for n in body["notes"]]
+    assert first["id"] in ids and second["id"] in ids
+    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-024/2
+
+
+def test_AC_notes_025_deleted_not_searchable(api, record_property):
+    record_property("wi", "AC-notes-025")
+    token = _token()
+    status, created = api.post("/notes", {"text": f"Fabrika Raporu {token}"})
+    assert status == 201
+    status, _ = api.delete(f"/notes/{created['id']}")
+    assert status == 200
+    status, body = api.get(f"/notes/search?q={token}")
+    assert status == 200
+    assert created["id"] not in [n["id"] for n in body["notes"]]  # AC-notes-025/1
+
+
+def test_AC_notes_026_no_match(api, record_property):
+    record_property("wi", "AC-notes-026")
+    status, body = api.get(f"/notes/search?q=zzz-yok-{_token()}")
+    assert status == 200  # AC-notes-026/1
+    assert body == {"notes": []}  # AC-notes-026/2
+
+
+def test_AC_notes_027_q_missing(api, record_property):
+    record_property("wi", "AC-notes-027")
+    status, body = api.get("/notes/search")
+    assert status == 400  # AC-notes-027/1
+    assert "error" in (body or {})  # AC-notes-027/2
+
+
+def test_AC_notes_028_q_blank(api, record_property):
+    record_property("wi", "AC-notes-028")
+    status, body = api.get("/notes/search?q=")
+    assert status == 400  # AC-notes-028/1
+    assert "error" in (body or {})  # AC-notes-028/2
+    status, body = api.get("/notes/search?q=%20%20")
+    assert status == 400
+    assert "error" in (body or {})
