@@ -1,0 +1,10 @@
+# API servisinin manifest'i. Agent'lar yalnızca dependency listelerini değiştirebilir (manifest-scope kuralı);
+# geri kalan alanlar insan yoludur.
+[project]
+name = "fixture-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.coverage.run]
+branch = true
