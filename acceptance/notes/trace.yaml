@@ -62,3 +62,58 @@ scenarios:
         kind: positive
         test: test_AC_notes_006_delete_twice
         file: acceptance/notes/test_notes.py
+  AC-notes-007:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_007_update_existing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_007_update_existing
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_007_update_existing
+        file: acceptance/notes/test_notes.py
+  AC-notes-008:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_008_updated_state_readable
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_008_updated_state_readable
+        file: acceptance/notes/test_notes.py
+  AC-notes-009:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_009_update_missing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_009_update_missing
+        file: acceptance/notes/test_notes.py
+  AC-notes-010:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_010_update_blank_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_010_update_blank_rejected
+        file: acceptance/notes/test_notes.py
+  AC-notes-011:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_011_rejected_update_keeps_note
+        file: acceptance/notes/test_notes.py

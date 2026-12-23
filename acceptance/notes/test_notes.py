@@ -58,3 +58,51 @@ def test_AC_notes_006_delete_twice(api, record_property):
     status, body = api.delete(f"/notes/{note_id}")
     assert status == 404  # AC-notes-006/1
     assert "error" in (body or {})  # AC-notes-006/2
+
+
+def test_AC_notes_007_update_existing(api, record_property):
+    record_property("wi", "AC-notes-007")
+    note_id = _create(api)
+    new_text = f"yeni {uuid.uuid4().hex[:8]}"
+    status, body = api.call("PUT", f"/notes/{note_id}", {"text": new_text})
+    assert status == 200  # AC-notes-007/1
+    assert body["id"] == note_id  # AC-notes-007/2
+    assert body["text"] == new_text  # AC-notes-007/3
+
+
+def test_AC_notes_008_updated_state_readable(api, record_property):
+    record_property("wi", "AC-notes-008")
+    note_id = _create(api)
+    new_text = f"güncel {uuid.uuid4().hex[:8]}"
+    put_status, _ = api.call("PUT", f"/notes/{note_id}", {"text": new_text})
+    assert put_status == 200
+    status, body = api.get(f"/notes/{note_id}")
+    assert status == 200  # AC-notes-008/1
+    assert body["text"] == new_text  # AC-notes-008/2
+
+
+def test_AC_notes_009_update_missing(api, record_property):
+    record_property("wi", "AC-notes-009")
+    note_id = _create(api)
+    api.delete(f"/notes/{note_id}")
+    status, body = api.call("PUT", f"/notes/{note_id}", {"text": "yeni metin"})
+    assert status == 404  # AC-notes-009/1
+    assert "error" in (body or {})  # AC-notes-009/2
+
+
+def test_AC_notes_010_update_blank_rejected(api, record_property):
+    record_property("wi", "AC-notes-010")
+    note_id = _create(api)
+    status, body = api.call("PUT", f"/notes/{note_id}", {"text": "   "})
+    assert status == 400  # AC-notes-010/1
+    assert "error" in (body or {})  # AC-notes-010/2
+
+
+def test_AC_notes_011_rejected_update_keeps_note(api, record_property):
+    record_property("wi", "AC-notes-011")
+    text = f"eski {uuid.uuid4().hex[:8]}"
+    status, created = api.post("/notes", {"text": text})
+    assert status == 201
+    api.call("PUT", f"/notes/{created['id']}", {"text": "   "})
+    status, body = api.get(f"/notes/{created['id']}")
+    assert body["text"] == text  # AC-notes-011/1
