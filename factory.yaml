@@ -3,6 +3,7 @@ schema: factory/project@1
 project: factory-drill-fixture
 spec_home: factory-drill-fixture
 repos: [factory-drill-fixture]
+holdout_repo: factory-drill-fixture-holdout   # private; holdout senaryoları (observe)
 services:
   api:
     path: services/api
