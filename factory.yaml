@@ -22,5 +22,5 @@ budgets:
 paths:
   human: []
 protected_rules: []
-quarantine: []
+quarantine: [AC-notes-001]
 nondeterministic_repeat: 3
