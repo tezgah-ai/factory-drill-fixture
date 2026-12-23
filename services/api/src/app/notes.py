@@ -34,6 +34,15 @@ class NoteStore:
         with self._lock:
             return [dict(n) for _, n in sorted(self._notes.items())]
 
+    def search(self, q: str) -> list[dict]:
+        needle = q.casefold()
+        with self._lock:
+            return [
+                dict(n)
+                for _, n in sorted(self._notes.items())
+                if needle in n["text"].casefold()
+            ]
+
     def update(self, note_id: int, text: str) -> dict | None:
         if not isinstance(text, str) or not text.strip():
             raise EmptyNote("Not metni boş olamaz")

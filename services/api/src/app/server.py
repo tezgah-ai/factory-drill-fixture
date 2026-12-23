@@ -63,6 +63,13 @@ def list_notes(match, body, query):
     return 200, {"notes": STORE.list()}
 
 
+def search_notes(match, body, query):
+    q = ((query or {}).get("q") or "").strip()
+    if not q:
+        return 400, {"error": "q boş olamaz"}
+    return 200, {"notes": STORE.search(q)}
+
+
 MAX_NAME_LENGTH = 50
 
 
@@ -89,6 +96,7 @@ ROUTES = [
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes$"), list_notes),
     ("GET", re.compile(r"^/notes/count$"), count_notes),
+    ("GET", re.compile(r"^/notes/search$"), search_notes),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("GET", re.compile(r"^/notes/(\d+)/words$"), word_count),
     ("PUT", re.compile(r"^/notes/(\d+)$"), update_note),
