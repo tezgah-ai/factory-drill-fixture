@@ -106,3 +106,45 @@ def test_AC_notes_011_rejected_update_keeps_note(api, record_property):
     api.call("PUT", f"/notes/{created['id']}", {"text": "   "})
     status, body = api.get(f"/notes/{created['id']}")
     assert body["text"] == text  # AC-notes-011/1
+
+
+def _count(api):
+    status, body = api.get("/notes/count")
+    assert status == 200
+    return body["count"]
+
+
+def _drain(api):
+    """GIVEN: kayıtlı hiç not kalmayana dek id'leri sırayla siler."""
+    _, created = api.post("/notes", {"text": "drain"})
+    top = created["id"]
+    for note_id in range(1, top + 1):
+        api.delete(f"/notes/{note_id}")
+
+
+def test_AC_notes_012_count_empty(api, record_property):
+    record_property("wi", "AC-notes-012")
+    _drain(api)
+    status, body = api.get("/notes/count")
+    assert status == 200  # AC-notes-012/1
+    assert body == {"count": 0}  # AC-notes-012/2
+
+
+def test_AC_notes_013_count_increases_on_create(api, record_property):
+    record_property("wi", "AC-notes-013")
+    before = _count(api)
+    status, _ = api.post("/notes", {"text": f"say {uuid.uuid4().hex[:8]}"})
+    assert status == 201
+    status, body = api.get("/notes/count")
+    assert body["count"] == before + 1  # AC-notes-013/1
+    assert set(body.keys()) == {"count"}  # AC-notes-013/2
+
+
+def test_AC_notes_014_count_decreases_on_delete(api, record_property):
+    record_property("wi", "AC-notes-014")
+    note_id = _create(api)
+    before = _count(api)
+    status, _ = api.delete(f"/notes/{note_id}")
+    assert status == 200
+    status, body = api.get("/notes/count")
+    assert body["count"] == before - 1  # AC-notes-014/1
