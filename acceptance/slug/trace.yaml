@@ -1,0 +1,37 @@
+schema: factory/trace@1
+scenarios:
+  AC-slug-001:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_001_simple, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_001_simple, file: acceptance/slug/test_slug.py}
+  AC-slug-002:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_002_separators_and_upper_turkish, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_002_separators_and_upper_turkish, file: acceptance/slug/test_slug.py}
+  AC-slug-003:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_003_dotted_capital_i, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_003_dotted_capital_i, file: acceptance/slug/test_slug.py}
+  AC-slug-004:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_004_digits_kept, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_004_digits_kept, file: acceptance/slug/test_slug.py}
+  AC-slug-005:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_005_missing_text, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_005_missing_text, file: acceptance/slug/test_slug.py}
+  AC-slug-006:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_006_empty_slug, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_006_empty_slug, file: acceptance/slug/test_slug.py}
+  AC-slug-007:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_slug_007_empty_text, file: acceptance/slug/test_slug.py}
+      - {line: 2, kind: positive, test: test_AC_slug_007_empty_text, file: acceptance/slug/test_slug.py}
