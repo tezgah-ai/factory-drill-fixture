@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: tezgah-ai/factory-policy/.github/actions/gate-policy@f37ee55d78126b3ce611219767da4ce8b023467b  # factory-policy main
+      - uses: tezgah-ai/factory-policy/.github/actions/gate-policy@0531e76f825928d6d41d043fb25bb7037625f64e  # factory-policy main
         with:
           pr: ${{ inputs.pr }}
           kill_switch: ${{ vars.FACTORY_KILL_SWITCH }}
