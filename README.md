@@ -28,3 +28,5 @@ python deploy/adapter.py deploy --env preview-local --commit local
 PREVIEW_URL=http://127.0.0.1:8101 python -m pytest acceptance
 python deploy/adapter.py destroy --env preview-local
 ```
+
+<!-- merge queue denemesi (2026-12-23) -->
