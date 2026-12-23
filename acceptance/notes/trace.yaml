@@ -146,3 +146,36 @@ scenarios:
         kind: positive
         test: test_AC_notes_014_count_decreases_on_delete
         file: acceptance/notes/test_notes.py
+  AC-notes-015:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_015_list_empty
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_015_list_empty
+        file: acceptance/notes/test_notes.py
+  AC-notes-016:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_016_list_ascending_order
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_016_list_ascending_order
+        file: acceptance/notes/test_notes.py
+  AC-notes-017:
+    level: api
+    then:
+      - line: 1
+        kind: negative
+        test: test_AC_notes_017_deleted_note_not_listed
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_017_deleted_note_not_listed
+        file: acceptance/notes/test_notes.py
