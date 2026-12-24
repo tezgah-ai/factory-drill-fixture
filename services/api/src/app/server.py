@@ -6,6 +6,7 @@ Handler imzası: handler(match, body: dict | None, query: dict) -> (status, dict
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import re
@@ -119,9 +120,27 @@ def leap(match, body, query):
     return 200, {"year": year, "leap": is_leap}
 
 
+WEEKDAY_NAMES = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+
+
+def weekday(match, body, query):
+    raw = (query or {}).get("date")
+    if raw is None or raw == "":
+        return 400, {"error": "date zorunludur"}
+    m = re.fullmatch(r"([0-9]{4})-([0-9]{2})-([0-9]{2})", raw)
+    if not m:
+        return 400, {"error": "date YYYY-MM-DD biçiminde olmalı"}
+    try:
+        parsed = datetime.date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    except ValueError:
+        return 400, {"error": "date geçerli bir takvim tarihi olmalı"}
+    return 200, {"date": raw, "weekday": WEEKDAY_NAMES[parsed.weekday()]}
+
+
 ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
     ("GET", re.compile(r"^/calendar/leap$"), leap),
+    ("GET", re.compile(r"^/calendar/weekday$"), weekday),
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/calc$"), calc),
     ("POST", re.compile(r"^/notes$"), create_note),
