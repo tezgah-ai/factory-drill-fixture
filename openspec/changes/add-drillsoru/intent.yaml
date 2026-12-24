@@ -1,0 +1,12 @@
+schema: factory/intent@1
+work_item: WI-00000000000000000000FZ1DRQ
+issue: 1
+change_id: add-drillsoru
+repos:
+- factory-drill-fixture
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions:
+- Ping cevabı ne olmalı?
