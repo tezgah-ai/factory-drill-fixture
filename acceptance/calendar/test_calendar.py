@@ -80,3 +80,66 @@ def test_AC_calendar_011_empty_year(api, record_property):
     status, body = api.get("/calendar/leap?year=")
     assert status == 400  # AC-calendar-011/1
     assert _has_error(body)  # AC-calendar-011/2
+
+
+def test_AC_calendar_012_weekday_leap_day(api, record_property):
+    record_property("wi", "AC-calendar-012")
+    status, body = api.get("/calendar/weekday?date=2024-02-29")
+    assert status == 200  # AC-calendar-012/1
+    assert body == {"date": "2024-02-29", "weekday": "thursday"}  # AC-calendar-012/2
+
+
+def test_AC_calendar_013_weekday_current_date(api, record_property):
+    record_property("wi", "AC-calendar-013")
+    status, body = api.get("/calendar/weekday?date=2026-12-24")
+    assert status == 200  # AC-calendar-013/1
+    assert body == {"date": "2026-12-24", "weekday": "thursday"}  # AC-calendar-013/2
+
+
+def test_AC_calendar_014_weekday_saturday(api, record_property):
+    record_property("wi", "AC-calendar-014")
+    status, body = api.get("/calendar/weekday?date=2000-01-01")
+    assert status == 200  # AC-calendar-014/1
+    assert body == {"date": "2000-01-01", "weekday": "saturday"}  # AC-calendar-014/2
+
+
+def test_AC_calendar_015_weekday_missing_date(api, record_property):
+    record_property("wi", "AC-calendar-015")
+    status, body = api.get("/calendar/weekday")
+    assert status == 400  # AC-calendar-015/1
+    assert _has_error(body)  # AC-calendar-015/2
+
+
+def test_AC_calendar_016_weekday_empty_date(api, record_property):
+    record_property("wi", "AC-calendar-016")
+    status, body = api.get("/calendar/weekday?date=")
+    assert status == 400  # AC-calendar-016/1
+    assert _has_error(body)  # AC-calendar-016/2
+
+
+def test_AC_calendar_017_weekday_bad_format(api, record_property):
+    record_property("wi", "AC-calendar-017")
+    status, body = api.get("/calendar/weekday?date=24.12.2026")
+    assert status == 400  # AC-calendar-017/1
+    assert _has_error(body)  # AC-calendar-017/2
+
+
+def test_AC_calendar_018_weekday_feb_29_non_leap(api, record_property):
+    record_property("wi", "AC-calendar-018")
+    status, body = api.get("/calendar/weekday?date=2023-02-29")
+    assert status == 400  # AC-calendar-018/1
+    assert _has_error(body)  # AC-calendar-018/2
+
+
+def test_AC_calendar_019_weekday_invalid_month(api, record_property):
+    record_property("wi", "AC-calendar-019")
+    status, body = api.get("/calendar/weekday?date=2026-13-01")
+    assert status == 400  # AC-calendar-019/1
+    assert _has_error(body)  # AC-calendar-019/2
+
+
+def test_AC_calendar_020_weekday_year_zero(api, record_property):
+    record_property("wi", "AC-calendar-020")
+    status, body = api.get("/calendar/weekday?date=0000-01-01")
+    assert status == 400  # AC-calendar-020/1
+    assert _has_error(body)  # AC-calendar-020/2
