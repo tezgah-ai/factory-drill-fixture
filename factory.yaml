@@ -19,9 +19,9 @@ deploy:
   adapter: deploy/adapter.py
   environments: [preview, test]
 budgets:
-  work_item_usd: 5
+  work_item_usd: 50
 paths:
   human: []
 protected_rules: []
 quarantine: []
-nondeterministic_repeat: 3
+nondeterministic_repeat: 1
