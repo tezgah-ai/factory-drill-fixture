@@ -1,0 +1,9 @@
+schema: factory/trace@1
+scenarios:
+  AC-drillbase-001:
+    level: api
+    then:
+    - line: 1
+      kind: positive
+      test: test_AC_drillbase_001
+      file: acceptance/drillbase/test_drillbase.py
