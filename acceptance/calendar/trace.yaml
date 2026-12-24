@@ -1,0 +1,57 @@
+schema: factory/trace@1
+scenarios:
+  AC-calendar-001:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_001_divisible_by_4, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_001_divisible_by_4, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-002:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_002_not_divisible_by_4, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_002_not_divisible_by_4, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-003:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_003_century_not_leap, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_003_century_not_leap, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-004:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_004_divisible_by_400, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_004_divisible_by_400, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-005:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_005_lower_bound, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_005_lower_bound, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-006:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_006_upper_bound, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_006_upper_bound, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-007:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_007_missing_year, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_007_missing_year, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-008:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_008_non_integer_year, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_008_non_integer_year, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-009:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_009_below_range, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_009_below_range, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-010:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_010_above_range, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_010_above_range, file: acceptance/calendar/test_calendar.py}
+  AC-calendar-011:
+    level: api
+    then:
+      - {line: 1, kind: positive, test: test_AC_calendar_011_empty_year, file: acceptance/calendar/test_calendar.py}
+      - {line: 2, kind: positive, test: test_AC_calendar_011_empty_year, file: acceptance/calendar/test_calendar.py}
