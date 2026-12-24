@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAKMRHWMVMK0F6AW9XJ6VCZW
+issue: 71
+change_id: add-weekday-lookup
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
