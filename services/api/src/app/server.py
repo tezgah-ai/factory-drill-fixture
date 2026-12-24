@@ -102,8 +102,26 @@ def calc(match, body, query):
     return 200, {"result": result}
 
 
+MIN_YEAR = 1
+MAX_YEAR = 9999
+
+
+def leap(match, body, query):
+    raw = (query or {}).get("year")
+    if raw is None or raw == "":
+        return 400, {"error": "year zorunludur"}
+    if not re.fullmatch(r"[0-9]+", raw):
+        return 400, {"error": "year tam sayı olmalı"}
+    year = int(raw)
+    if not MIN_YEAR <= year <= MAX_YEAR:
+        return 400, {"error": f"year {MIN_YEAR}-{MAX_YEAR} aralığında olmalı"}
+    is_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+    return 200, {"year": year, "leap": is_leap}
+
+
 ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
+    ("GET", re.compile(r"^/calendar/leap$"), leap),
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/calc$"), calc),
     ("POST", re.compile(r"^/notes$"), create_note),
