@@ -57,4 +57,4 @@ Yok
 
 ## Davranış değişiklikleri
 
-- Not oluşturma ve okuma: bugün metni olan her not uzunluğuna bakılmadan kaydediliyor → bu işten sonra yalnızca en çok 1000 karakterlik not kaydedilecek, daha uzunu `400` alacak.
+- `Not oluşturma ve okuma`: bugün metni olan her not uzunluğuna bakılmadan kaydediliyor → bu işten sonra yalnızca en çok 1000 karakterlik not kaydedilecek, daha uzunu `400` alacak.
