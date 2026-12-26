@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Not etiketleri
-Sistem, not oluştururken isteğe bağlı `tags` listesindeki en çok 10 etiketi notla saklamalı ve döndürmelidir (SHALL). Etiket, kenar boşlukları atıldıktan sonra 1-30 karakterlik metindir. Aramadaki harf eşitliğine göre aynı olan etiketlerden ilki kalır; sıra korunur. `tags` yoksa, `null` ya da boş listeyse not etiketsizdir. Kurala uymayan notu kaydetmemelidir (SHALL NOT).
+Sistem, not oluştururken isteğe bağlı `tags` listesindeki en çok 10 etiketi notla saklamalı ve döndürmelidir (SHALL). Etiket, kenar boşlukları atıldıktan sonra 1-30 karakterlik metindir. Aramadaki harf eşitliğine göre aynı olan etiketlerden ilki kalır; sıra korunur. `tags` yoksa, `null` ya da boş listeyse not etiketsizdir. Kurala uymayan notu kaydetmemelidir (SHALL NOT). Not düzenleme etiketleri değiştirmez.
 
 #### Scenario: AC-notes-047 Etiketli not oluşturma ve okuma
 - **GIVEN** API çalışıyor
@@ -50,6 +50,14 @@ Sistem, not oluştururken isteğe bağlı `tags` listesindeki en çok 10 etiketi
 - **THEN** cevabın status'ü `400` olur
 - **AND** cevabın `error` alanı `Bir notta en fazla 10 etiket olabilir` olur
 - **AND** gönderilen metin `GET /notes` listesinde yer almaz
+
+#### Scenario: AC-notes-059 Metin düzenleme etiketleri değiştirmez
+- **GIVEN** kullanıcı `tags` alanı `["ev"]` olan bir not oluşturmuş
+- **WHEN** o not için `text` alanı `ekmek al` ve `tags` alanı `["iş"]` olan bir `PATCH /notes/{id}` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `tags` alanı `["ev"]` olur
+- **AND** not kimliğiyle okunduğunda `tags` alanı `["ev"]` olur
+- **AND** `GET /notes?tag=ev` cevabının `notes` listesinde o not yer alır
 
 ### Requirement: Etikete göre bulma
 Sistem, `GET /notes` isteğinde boş olmayan bir `tag` parametresi verildiğinde yalnızca süresi dolmamış ve o etiketi taşıyan notları oluşturulma sırasıyla listelemelidir (SHALL). Etiketin tamamı eşleşmelidir; ifadenin kenar boşlukları atılır ve aramadaki harf eşitliği uygulanır. `q` de verilirse not iki koşula da uymalıdır.
