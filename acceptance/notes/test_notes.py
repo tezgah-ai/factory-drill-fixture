@@ -313,3 +313,55 @@ def test_AC_notes_028_color_is_kept_but_not_searched(api, record_property):
     status, by_color = _search(api, "blue")
     assert by_text.get(note["id"], {}).get("color") == "blue"  # AC-notes-028/1
     assert status == 200 and by_color["notes"] == []  # AC-notes-028/2
+
+
+def _note_count(api):
+    """`GET /notes` cevabındaki `count` değeri."""
+    status, body = api.get("/notes")
+    assert status == 200
+    assert type(body.get("count")) is int, "cevapta tam sayı `count` alanı yok"
+    return body["count"]
+
+
+def test_AC_notes_029_list_has_note_count(api, record_property):
+    record_property("wi", "AC-notes-029")
+    _create_note(api, "sayılan birinci")
+    _create_note(api, "sayılan ikinci")
+    status, body = api.get("/notes")
+    assert status == 200  # AC-notes-029/1
+    assert type(body.get("count")) is int and body["count"] == len(body["notes"])  # AC-notes-029/2
+
+
+def test_AC_notes_030_count_is_zero_without_notes(api, record_property):
+    record_property("wi", "AC-notes-030")
+    _delete_all_notes(api)
+    status, body = api.get("/notes")
+    assert status == 200  # AC-notes-030/1
+    assert body.get("count") == 0  # AC-notes-030/2
+
+
+def test_AC_notes_031_new_note_increases_count(api, record_property):
+    record_property("wi", "AC-notes-031")
+    before = _note_count(api)
+    _create_note(api, "sayıyı artıran")
+    assert _note_count(api) == before + 1  # AC-notes-031/1
+
+
+def test_AC_notes_032_deleted_note_is_not_counted(api, record_property):
+    record_property("wi", "AC-notes-032")
+    note = _create_note(api, "sayıdan düşecek")
+    before = _note_count(api)
+    status, _ = api.delete(f"/notes/{note['id']}")
+    assert status == 204
+    assert _note_count(api) == before - 1  # AC-notes-032/1
+
+
+def test_AC_notes_033_search_counts_matching_notes(api, record_property):
+    record_property("wi", "AC-notes-033")
+    phrase = uuid.uuid4().hex
+    _create_exact_note(api, f"birinci {phrase}")
+    _create_exact_note(api, f"ikinci {phrase}")
+    _create_exact_note(api, "ifadeyi taşımayan not")
+    status, body = _search(api, phrase)
+    assert status == 200  # AC-notes-033/1
+    assert body.get("count") == 2  # AC-notes-033/2
