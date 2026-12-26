@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT7EA38R9D19C9ECMZN1TJQ
+issue: 212
+change_id: add-note-count
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
