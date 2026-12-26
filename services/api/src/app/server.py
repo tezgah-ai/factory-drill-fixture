@@ -21,6 +21,13 @@ def health(match, body, query):
     return 200, {"status": "ok", "commit": os.environ.get("APP_COMMIT", "unknown")}
 
 
+def greeting(match, body, query):
+    name = query.get("name", "dünya")
+    if len(name) > 50:
+        return 400, {"error": "Ad en fazla 50 karakter olabilir"}
+    return 200, {"message": f"Merhaba, {name}!"}
+
+
 def create_note(match, body, query):
     try:
         return 201, STORE.create((body or {}).get("text", ""))
@@ -35,6 +42,7 @@ def get_note(match, body, query):
 
 ROUTES = [
     ("GET", re.compile(r"^/health$"), health),
+    ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
 ]
