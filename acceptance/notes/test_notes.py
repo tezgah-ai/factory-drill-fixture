@@ -201,3 +201,11 @@ def test_AC_notes_019_non_string_or_blank_color_rejected(api, record_property):
     responses = [_post_colored_note(api, color) for color in (5, ["red"], "", "   ")]
     assert [status for status, _, _ in responses] == [400] * 4  # AC-notes-019/1
     assert [body.get("error") for _, body, _ in responses] == [COLOR_ERROR] * 4  # AC-notes-019/2
+
+
+def test_AC_notes_023_unexpired_note_is_kept(api, record_property):
+    record_property("wi", "AC-notes-023")
+    created = _create_note(api, "yeni eklenen")
+    status, read = api.get(f"/notes/{created['id']}")
+    assert status == 200  # AC-notes-023/1
+    assert read["text"] == created["text"]  # AC-notes-023/2

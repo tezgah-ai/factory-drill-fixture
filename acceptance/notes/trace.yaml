@@ -241,3 +241,14 @@ scenarios:
         kind: positive
         test: test_AC_notes_019_non_string_or_blank_color_rejected
         file: acceptance/notes/test_notes.py
+  AC-notes-023:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_023_unexpired_note_is_kept
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_023_unexpired_note_is_kept
+        file: acceptance/notes/test_notes.py

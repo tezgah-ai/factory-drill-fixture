@@ -209,3 +209,128 @@ def test_post_invalid_color_returns_400(request_json, record_property):
     assert response == (400, {"error": "Renk yellow, blue, green ya da red olmalı"})
     _, listed = request_json("GET", "/notes")
     assert text not in [note["text"] for note in listed["notes"]]
+
+
+DAY = 24 * 60 * 60
+NOT_FOUND = (404, {"error": "Not bulunamadı"})
+
+
+class FakeClock:
+    """Saniye döndüren, testin ileri (ve geri) alabildiği saat."""
+
+    def __init__(self):
+        self.now = 1_000_000_000.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def clock():
+    return FakeClock()
+
+
+@pytest.fixture
+def clocked_store(clock):
+    return NoteStore(clock=clock)
+
+
+@pytest.fixture
+def served_store(clocked_store, monkeypatch):
+    """HTTP sunucusu bu testte saati değiştirilebilen depoyu kullanır."""
+    monkeypatch.setattr("app.server.STORE", clocked_store)
+    return clocked_store
+
+
+def test_age_is_counted_from_each_notes_creation(clock, clocked_store, record_property):
+    record_property("wi", "add-note-expiry#1.1")
+    old = clocked_store.create("eski", color="blue")
+    assert old == {"id": old["id"], "text": "eski", "color": "blue"}
+    clock.now += 10 * DAY
+    new = clocked_store.create("yeni")
+    assert new == {"id": new["id"], "text": "yeni"}
+    clock.now += 20 * DAY
+    assert clocked_store.get(old["id"]) is None
+    assert clocked_store.get(new["id"]) == new
+    assert clocked_store.list_all() == [new]
+
+
+@pytest.mark.parametrize(
+    "operation",
+    [
+        lambda store, note_id: store.create("başka"),
+        lambda store, note_id: store.get(note_id),
+        lambda store, note_id: store.list_all(),
+        lambda store, note_id: store.delete(note_id),
+    ],
+    ids=["create", "get", "list", "delete"],
+)
+def test_every_operation_permanently_removes_expired_notes(operation, clock, clocked_store, record_property):
+    record_property("wi", "add-note-expiry#1.2")
+    created_at = clock.now
+    expired = clocked_store.create("a")
+    other = clocked_store.create("b")
+    clock.now += 30 * DAY
+    # İşlem `other` notunu hedefler; `expired` notu da temizlenmiş olmalı.
+    operation(clocked_store, other["id"])
+    # Saat geri alınsa da silinen not geri gelmez.
+    clock.now = created_at
+    assert clocked_store.get(expired["id"]) is None
+    assert expired["id"] not in [note["id"] for note in clocked_store.list_all()]
+
+
+def test_concurrent_access_to_expired_notes(clock, clocked_store, record_property):
+    record_property("wi", "add-note-expiry#1.3")
+    workers = 8
+    for _ in range(20):
+        ids = [clocked_store.create("a")["id"] for _ in range(100)]
+        clock.now += 31 * DAY
+        barrier = threading.Barrier(workers)
+
+        def access(worker):
+            barrier.wait(timeout=10)
+            note_id = ids[worker]
+            return clocked_store.list_all(), clocked_store.get(note_id), clocked_store.delete(note_id)
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(access, range(workers)))
+        assert results == [([], None, False)] * workers
+
+
+def test_note_exactly_30_days_old_is_not_readable(clock, served_store, request_json, record_property):
+    record_property("wi", "add-note-expiry#1.4")
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    clock.now += 30 * DAY
+    assert request_json("GET", f"/notes/{note['id']}") == NOT_FOUND
+
+
+def test_note_one_second_short_of_30_days_is_readable(clock, served_store, request_json, record_property):
+    record_property("wi", "add-note-expiry#1.4")
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    clock.now += 30 * DAY - 1
+    assert request_json("GET", f"/notes/{note['id']}") == (200, note)
+
+
+def test_list_omits_31_day_old_note_and_keeps_new_one(clock, served_store, request_json, record_property):
+    record_property("wi", "add-note-expiry#1.4")
+    request_json("POST", "/notes", {"text": "eski"})
+    clock.now += 31 * DAY
+    _, new = request_json("POST", "/notes", {"text": "yeni"})
+    assert request_json("GET", "/notes") == (200, {"notes": [new]})
+
+
+def test_deleting_untouched_31_day_old_note_returns_404(clock, served_store, request_json, record_property):
+    record_property("wi", "add-note-expiry#1.4")
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    clock.now += 31 * DAY
+    assert request_json("DELETE", f"/notes/{note['id']}") == NOT_FOUND
+
+
+def test_reading_does_not_extend_lifetime(clock, served_store, request_json, record_property):
+    record_property("wi", "add-note-expiry#1.4")
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}"
+    clock.now += 29 * DAY
+    assert request_json("GET", path) == (200, note)
+    clock.now += DAY
+    assert request_json("GET", path) == NOT_FOUND
