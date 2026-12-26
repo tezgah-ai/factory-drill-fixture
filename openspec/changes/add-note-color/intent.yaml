@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT65WNCQT5WRHZANRM98Y57
+issue: 198
+change_id: add-note-color
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
