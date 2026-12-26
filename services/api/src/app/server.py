@@ -44,9 +44,6 @@ def delete_note(match, body, query):
     return 404, {"error": "Not bulunamadı"}
 
 
-TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr.", "muh": "Müh."}
-
-
 def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
@@ -55,8 +52,7 @@ def greeting(match, body, query):
     salutation = "Hello" if english else "Merhaba"
     if not name.strip():
         return 200, {"message": f"{salutation}, {'visitor' if english else 'ziyaretçi'}!"}
-    title = TITLES.get(query.get("title", "").lower())
-    return 200, {"message": f"{salutation}, {f'{title} ' if title else ''}{name}!"}
+    return 200, {"message": f"{salutation}, {name}!"}
 
 
 ROUTES = [
