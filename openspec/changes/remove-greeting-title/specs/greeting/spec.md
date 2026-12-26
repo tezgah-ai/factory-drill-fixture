@@ -45,7 +45,7 @@ Sistem, `lang` query parametresi büyük/küçük harf ayrımı olmadan `en` ise
 - **THEN** cevabın status'ü 400 olur
 - **AND** cevap gövdesinde boş olmayan bir `error` alanı bulunur
 
-#### Scenario: AC-greeting-026 İngilizce mesajda title parametresi yok sayılır
+#### Scenario: AC-greeting-028 İngilizce mesajda title parametresi yok sayılır
 - **GIVEN** API çalışıyor
 - **WHEN** istemci `GET /greeting?name=Ada&title=doc&lang=en` çağırır
 - **THEN** cevabın status'ü 200 olur
@@ -80,7 +80,7 @@ Sistem, `GET /greeting` isteğine `name` query parametresindeki adı içeren bir
 - **THEN** cevabın status'ü 200 olur
 - **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
 
-#### Scenario: AC-greeting-025 title parametresi yok sayılır
+#### Scenario: AC-greeting-027 title parametresi yok sayılır
 - **GIVEN** API çalışıyor
 - **WHEN** istemci `GET /greeting?name=Ada&title=dr` çağırır
 - **THEN** cevabın status'ü 200 olur

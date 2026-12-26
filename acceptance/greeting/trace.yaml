@@ -264,3 +264,25 @@ scenarios:
         kind: positive
         test: test_AC_greeting_024_title_without_name_in_english
         file: acceptance/greeting/test_greeting.py
+  AC-greeting-025:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_025_engineer_title
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_025_engineer_title
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-026:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_026_engineer_value_with_turkish_letter_not_recognized
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: negative
+        test: test_AC_greeting_026_engineer_value_with_turkish_letter_not_recognized
+        file: acceptance/greeting/test_greeting.py

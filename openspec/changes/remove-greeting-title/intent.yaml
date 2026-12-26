@@ -16,5 +16,7 @@ behavior_changes:
   - {scenario: AC-greeting-015, kind: removed}
   - {scenario: AC-greeting-023, kind: removed}
   - {scenario: AC-greeting-024, kind: removed}
+  - {scenario: AC-greeting-025, kind: removed}
+  - {scenario: AC-greeting-026, kind: removed}
 nondeterministic: []
 open_questions: []

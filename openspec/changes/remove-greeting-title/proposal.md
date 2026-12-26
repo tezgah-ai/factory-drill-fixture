@@ -36,6 +36,7 @@ Yok
 
 - Tanınan ünvanlar sabit bir eşlemede tutuluyor: `factory-drill-fixture:services/api/src/app/server.py:46`
 - Ad doluysa tanınan `title` adın önüne ekleniyor; `?name=Ada&title=dr` bugün 200 ve `Merhaba, Dr. Ada!` döner: `factory-drill-fixture:services/api/src/app/server.py:57`
+- `?name=Ada&title=muh` bugün `Merhaba, Müh. Ada!` döner: `AC-greeting-025`
 - `?name=Ada&title=doc&lang=en` bugün `Hello, Doç. Dr. Ada!` döner: `AC-greeting-023`
 - Ünvan davranışı spec'te ayrı bir gereksinim: `openspec/specs/greeting/spec.md`
 - Ünvanı doğrulayan unit test'ler var: `factory-drill-fixture:services/api/tests/test_greeting.py:74`
@@ -47,7 +48,7 @@ Yok
 - "Ünvanla selamlama" gereksinimi kaldırılır.
 - "İngilizce selamlama" gereksinimi kaldırılır; ünvanla ilgisi olmayan senaryoları "İngilizce mesaj" gereksinimine değişmeden taşınır.
 - "Adla selamlama" gereksiniminin metni `title` parametresinin yok sayıldığını söyler.
-- `AC-greeting-025` ve `AC-greeting-026` eklenir.
+- `AC-greeting-027` ve `AC-greeting-028` eklenir.
 - Ünvan bekleyen mevcut unit test ve acceptance test'ler yeni davranışa göre güncellenir ya da kaldırılır.
 
 ### Etkilenen mevcut acceptance example'ler
@@ -62,6 +63,8 @@ Yok
 - `AC-greeting-015`
 - `AC-greeting-023`
 - `AC-greeting-024`
+- `AC-greeting-025`
+- `AC-greeting-026`
 
 ### Protected rule'lar
 
@@ -79,3 +82,5 @@ Yok
 - `AC-greeting-015`: bugün 80 karakterlik ad ve `title=dr` ile mesajda `Dr.` bulunur → kaldırılıyor (ünvan özelliği kalkıyor; ad sınırı aynı kalır).
 - `AC-greeting-023`: bugün `title=doc&lang=en` ile `Hello, Doç. Dr. Ada!` döner → kaldırılıyor (cevap `Hello, Ada!` olur).
 - `AC-greeting-024`: bugün adsız `title=dr&lang=en` isteği `Hello, visitor!` döner → kaldırılıyor (ünvan senaryosu; cevap aynı kalır).
+- `AC-greeting-025`: bugün `title=muh` ile `Merhaba, Müh. Ada!` döner → kaldırılıyor (ünvan özelliği kalkıyor; cevap `Merhaba, Ada!` olur).
+- `AC-greeting-026`: bugün `title=müh` tanınmaz ve `Merhaba, Ada!` döner → kaldırılıyor (her `title` değeri yok sayılacağı için ayrı kural kalmıyor; cevap aynı kalır).

@@ -150,6 +150,30 @@ def test_greeting_length_limit_and_error_are_same_in_both_languages(get, record_
     assert (status, body) == get(path)
 
 
+@pytest.mark.parametrize("value", ["muh", "MUH", "Muh"])
+def test_greeting_maps_engineer_title_case_insensitively(get, record_property, value):
+    record_property("wi", "add-engineer-title#1.1")
+    assert get(f"/greeting?name=Ada&title={value}") == (200, {"message": "Merhaba, Müh. Ada!"})
+
+
+@pytest.mark.parametrize(
+    "value, message",
+    [
+        ("dr", "Merhaba, Dr. Ada!"),
+        ("av", "Merhaba, Av. Ada!"),
+        ("prof", "Merhaba, Prof. Dr. Ada!"),
+        ("doc", "Merhaba, Doç. Dr. Ada!"),
+        ("müh", "Merhaba, Ada!"),
+        ("MÜH", "Merhaba, Ada!"),
+        ("muhendis", "Merhaba, Ada!"),
+    ],
+)
+def test_greeting_keeps_other_title_values_unchanged(get, record_property, value, message):
+    record_property("wi", "add-engineer-title#1.2")
+    assert get("/greeting?name=Ada&title=muh") == (200, {"message": "Merhaba, Müh. Ada!"})
+    assert get(f"/greeting?name=Ada&title={quote(value)}") == (200, {"message": message})
+
+
 def test_greeting_route_is_served_alongside_health(get, record_property):
     record_property("wi", "add-greeting#1.3")
     assert get("/health")[0] == 200
