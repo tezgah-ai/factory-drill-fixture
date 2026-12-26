@@ -39,12 +39,13 @@ Yok
 - Metin, baştaki ve sondaki boşluklar atılarak saklanıyor: `factory-drill-fixture:services/api/src/app/notes.py:22`
 - Boş metin `400` ve `error` alanıyla reddediliyor: `factory-drill-fixture:services/api/src/app/server.py:28`
 - Notlar yalnızca bellekte tutuluyor: `factory-drill-fixture:services/api/src/app/notes.py:14`
+- Kayıtlı bütün notlar `GET /notes` ile listeleniyor: `factory-drill-fixture:services/api/src/app/server.py:37`
 
 ### Değişecekler ve eklenecekler
 
 - Değişir: boşlukları atıldıktan sonra 1000 karakterden uzun olan metin bugün `201` alırken bu işten sonra `400` alacak.
-- Eklenir: sınır ve sınır değerleri için `AC-notes-003`, `AC-notes-004`, `AC-notes-005` ve `AC-notes-006`.
-- Değişmez: 1000 karaktere kadar olan notların oluşturulması, okunması ve boş metnin reddi.
+- Eklenir: sınır ve sınır değerleri için `AC-notes-008`, `AC-notes-009`, `AC-notes-010` ve `AC-notes-011`.
+- Değişmez: 1000 karaktere kadar olan notların oluşturulması ve okunması, boş metnin reddi, notların listelenmesi ve silinmesi.
 
 ### Etkilenen mevcut acceptance example'ler
 

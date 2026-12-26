@@ -1,7 +1,7 @@
 """Fixture API'si: yalnızca standart kütüphane.
 
 Yeni endpoint eklemek için ROUTES listesine (method, regex, handler) eklenir.
-Handler imzası: handler(match, body: dict | None, query: dict) -> (status, dict)
+Handler imzası: handler(match, body: dict | None, query: dict) -> (status, dict | None)
 """
 from __future__ import annotations
 
@@ -33,11 +33,27 @@ def get_note(match, body, query):
     return (200, note) if note else (404, {"error": "Not bulunamadı"})
 
 
+def list_notes(match, body, query):
+    return 200, {"notes": STORE.list_all()}
+
+
+def delete_note(match, body, query):
+    if STORE.delete(int(match.group(1))):
+        return 204, None
+    return 404, {"error": "Not bulunamadı"}
+
+
+TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr."}
+
+
 def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
         return 400, {"error": "Ad en fazla 80 karakter olabilir"}
-    return 200, {"message": f"Merhaba, {name if name.strip() else 'ziyaretçi'}!"}
+    if not name.strip():
+        return 200, {"message": "Merhaba, ziyaretçi!"}
+    title = TITLES.get(query.get("title", "").lower())
+    return 200, {"message": f"Merhaba, {f'{title} ' if title else ''}{name}!"}
 
 
 ROUTES = [
@@ -45,6 +61,8 @@ ROUTES = [
     ("GET", re.compile(r"^/greeting$"), greeting),
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
+    ("GET", re.compile(r"^/notes$"), list_notes),
+    ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
 ]
 
 
@@ -65,9 +83,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(status, payload)
         self._send(404, {"error": "Bulunamadı"})
 
-    def _send(self, status: int, payload: dict) -> None:
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    def _send(self, status: int, payload: dict | None) -> None:
         self.send_response(status)
+        if status == 204:  # 204 cevabının gövdesi olmaz
+            self.end_headers()
+            return
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
         self.end_headers()
