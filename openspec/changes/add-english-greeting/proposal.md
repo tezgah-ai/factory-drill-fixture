@@ -6,7 +6,7 @@ Selamlama bugün yalnızca Türkçe alınabiliyor. İstemciler selamlamayı İng
 
 ## Ne değişiyor
 
-`GET /greeting` isteğe bağlı bir `lang` query parametresi alır. `lang=en` İngilizce mesaj döndürür (`Hello, Ada!`; ad yoksa `Hello, visitor!`). Parametre yoksa ya da başka bir değer taşıyorsa mesaj bugünkü gibi Türkçedir.
+`GET /greeting` isteğe bağlı bir `lang` query parametresi alır. `lang=en` İngilizce mesaj döndürür (`Hello, Ada!`; ad yoksa `Hello, visitor!`). Ünvan İngilizce mesajda da aynı yazımla eklenir (`Hello, Dr. Ada!`). Parametre yoksa ya da başka bir değer taşıyorsa mesaj bugünkü gibi Türkçedir.
 
 ## Kullanıcı
 
@@ -17,7 +17,7 @@ API'yi çağıran istemci.
 - Türkçe ve İngilizce dışındaki diller.
 - Dili `Accept-Language` header'ından seçmek.
 - Hata mesajlarını İngilizceye çevirmek.
-- Ünvanla selamlama (ayrı iş: `add-greeting-title`).
+- Ünvanları İngilizceye çevirmek.
 
 ## Kısıtlar
 
@@ -35,17 +35,18 @@ Yok
 
 ### Mevcut durum
 
-- `GET /greeting` yalnızca `name` parametresini okur; `lang` yok sayılır, `?name=Ada&lang=en` bugün 200 ve `Merhaba, Ada!` döner: `factory-drill-fixture:services/api/src/app/server.py:47`
-- Boş ya da yalnızca boşluktan oluşan adda `ziyaretçi` kullanılır; `?lang=en` bugün `Merhaba, ziyaretçi!` döner: `factory-drill-fixture:services/api/src/app/server.py:50`
-- 80 karakterden uzun ad Türkçe bir `error` mesajıyla 400 alır: `factory-drill-fixture:services/api/src/app/server.py:49`
+- `GET /greeting` `lang` parametresini okumaz; `?name=Ada&lang=en` bugün 200 ve `Merhaba, Ada!` döner: `factory-drill-fixture:services/api/src/app/server.py:56`
+- Boş ya da yalnızca boşluktan oluşan adda `ziyaretçi` kullanılır; `?lang=en` bugün `Merhaba, ziyaretçi!` döner: `factory-drill-fixture:services/api/src/app/server.py:54`
+- Tanınan `title` değeri adın önüne eklenir; `?name=Ada&title=doc&lang=en` bugün `Merhaba, Doç. Dr. Ada!` döner: `factory-drill-fixture:services/api/src/app/server.py:55`
+- 80 karakterden uzun ad Türkçe bir `error` mesajıyla 400 alır: `factory-drill-fixture:services/api/src/app/server.py:52`
 - İngilizce mesaj içeren bir senaryo yok: `openspec/specs/greeting/spec.md`
 
 ### Değişecekler ve eklenecekler
 
-- Mevcut davranış değişir: `lang=en` taşıyan isteğin cevabı artık Türkçe değil İngilizcedir.
+- Mevcut davranış değişir: `lang=en` taşıyan isteğin başarılı cevabı artık Türkçe değil İngilizcedir.
 - `lang` parametresi olmayan ya da `en` dışında değer taşıyan isteklerin cevabı değişmez.
 - `greeting` capability'sine "İngilizce selamlama" gereksinimi eklenir.
-- "Adla selamlama" gereksiniminin cümlesine İngilizce mesaj istisnası eklenir; senaryoları aynı kalır.
+- "Adla selamlama" gereksiniminin metnine İngilizce mesaj için bir cümle eklenir; senaryoları aynı kalır.
 
 ### Etkilenen mevcut acceptance example'ler
 
