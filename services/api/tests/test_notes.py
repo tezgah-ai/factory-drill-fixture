@@ -585,3 +585,161 @@ def test_delete_notes_route_does_not_reset_ids(clock, monkeypatch, request_json,
     assert status == 201
     assert created["id"] > deleted["id"]
     assert request_json("GET", "/notes") == (200, {"notes": [created], "count": 1})
+
+
+def _update_text(store, note_id, text):
+    """Notun metnini değiştirir. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "update_text"):
+        pytest.fail("NoteStore henüz `update_text` metodunu sunmuyor")
+    return store.update_text(note_id, text)
+
+
+def test_update_text_applies_the_same_text_rules_as_create(record_property):
+    record_property("wi", "add-note-edit#1.1")
+    from app.notes import NoteTooLong
+
+    store = NoteStore()
+    note_id = store.create("süt al")["id"]
+    for text in ("", "   ", None, 5, ["ekmek"], {}):
+        with pytest.raises(EmptyNote) as empty:
+            _update_text(store, note_id, text)
+        assert str(empty.value) == "Not metni boş olamaz"
+    for text in ("a" * 1001, f"  {'ş' * 1001}  "):
+        with pytest.raises(NoteTooLong) as too_long:
+            _update_text(store, note_id, text)
+        assert str(too_long.value) == "Not en fazla 1000 karakter olabilir"
+    assert store.get(note_id) == {"id": note_id, "text": "süt al"}
+    assert _update_text(store, note_id, f"  {'ş' * 1000}\n ") == {"id": note_id, "text": "ş" * 1000}
+
+
+def test_update_text_keeps_id_color_and_order(record_property):
+    record_property("wi", "add-note-edit#1.2")
+    store = NoteStore()
+    first = store.create("süt al", color="blue")
+    second = store.create("fatura öde")
+    expected = {"id": first["id"], "text": "ekmek al", "color": "blue"}
+    assert _update_text(store, first["id"], "ekmek al") == expected
+    assert store.get(first["id"]) == expected
+    assert store.list_all() == [expected, second]
+    assert store.search("ekmek") == [expected]
+    assert store.search("süt") == []
+    assert _update_text(store, second["id"], "su al") == {"id": second["id"], "text": "su al"}
+    assert store.create("yeni")["id"] > second["id"]
+
+
+def test_update_text_of_missing_note_returns_none(record_property):
+    record_property("wi", "add-note-edit#1.2")
+    store = NoteStore()
+    deleted = store.create("a")
+    store.delete(deleted["id"])
+    for note_id in (deleted["id"], 99):
+        assert _update_text(store, note_id, "ekmek al") is None
+        assert store.get(note_id) is None
+    assert store.list_all() == []
+
+
+def test_update_text_does_not_mutate_returned_notes(record_property):
+    record_property("wi", "add-note-edit#1.3")
+    store = NoteStore()
+    created = store.create("süt al", color="red")
+    note_id = created["id"]
+    read = store.get(note_id)
+    listed = store.list_all()
+    _update_text(store, note_id, "ekmek al")
+    original = {"id": note_id, "text": "süt al", "color": "red"}
+    assert created == original
+    assert read == original
+    assert listed == [original]
+
+
+def test_concurrent_delete_and_update_do_not_restore_notes(clock, record_property):
+    record_property("wi", "add-note-edit#1.3")
+    store = _clocked_store(clock)
+    for _ in range(20):
+        ids = [store.create("a")["id"] for _ in range(100)]
+        barrier = threading.Barrier(4)
+
+        def update():
+            barrier.wait(timeout=10)
+            for note_id in ids:
+                _update_text(store, note_id, "b")
+
+        def delete_each():
+            barrier.wait(timeout=10)
+            for note_id in ids:
+                store.delete(note_id)
+
+        def delete_all():
+            barrier.wait(timeout=10)
+            store.delete_all()
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = [pool.submit(work) for work in (update, update, delete_each, delete_all)]
+            for future in futures:
+                future.result()
+        assert store.list_all() == []
+        assert [store.get(note_id) for note_id in ids] == [None] * len(ids)
+
+
+def test_patch_route_updates_note_text(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-edit#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al", "color": "blue"})
+    path = f"/notes/{note['id']}"
+    expected = {"id": note["id"], "text": "ekmek al", "color": "blue"}
+    assert request_json("PATCH", path, {"text": "  ekmek al ", "color": "red"}) == (200, expected)
+    assert request_json("GET", path) == (200, expected)
+    assert request_json("PATCH", f"/notes/{note['id'] + 1}", {"text": "su"}) == NOT_FOUND
+
+
+@pytest.mark.parametrize("body", [None, {}, [], ["ekmek"], "ekmek", 5, 0, False, True])
+def test_patch_without_json_object_returns_empty_note_error(
+    body, clock, monkeypatch, request_json, record_property
+):
+    record_property("wi", "add-note-edit#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al"})
+    path = f"/notes/{note['id']}"
+    assert request_json("PATCH", path, body) == (400, {"error": "Not metni boş olamaz"})
+    assert request_json("GET", path) == (200, note)
+
+
+def test_patch_too_long_text_returns_400(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-edit#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al"})
+    path = f"/notes/{note['id']}"
+    response = request_json("PATCH", path, {"text": "a" * 1001})
+    assert response == (400, {"error": "Not en fazla 1000 karakter olabilir"})
+    assert request_json("GET", path) == (200, note)
+
+
+def test_update_does_not_extend_lifetime(clock, record_property):
+    record_property("wi", "add-note-edit#1.5")
+    store = _clocked_store(clock)
+    note_id = store.create("a")["id"]
+    clock.now += 29 * DAY
+    assert _update_text(store, note_id, "b") == {"id": note_id, "text": "b"}
+    clock.now += DAY
+    assert store.get(note_id) is None
+
+
+def test_update_of_expired_note_returns_none(clock, record_property):
+    record_property("wi", "add-note-edit#1.5")
+    store = _clocked_store(clock)
+    created_at = clock.now
+    note_id = store.create("a")["id"]
+    clock.now += 30 * DAY
+    # Güncelleme, süresi dolan nota dokunan ilk işlemdir.
+    assert _update_text(store, note_id, "b") is None
+    # Not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
+    clock.now = created_at
+    assert store.get(note_id) is None
+
+
+def test_patch_of_expired_note_returns_404(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-edit#1.5")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    clock.now += 30 * DAY
+    assert request_json("PATCH", f"/notes/{note['id']}", {"text": "b"}) == NOT_FOUND
