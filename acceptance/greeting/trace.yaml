@@ -49,20 +49,31 @@ scenarios:
     then:
       - line: 1
         kind: positive
-        test: test_AC_greeting_005_name_of_exactly_50_characters
+        test: test_AC_greeting_005_name_of_exactly_80_characters
         file: acceptance/greeting/test_greeting.py
       - line: 2
         kind: positive
-        test: test_AC_greeting_005_name_of_exactly_50_characters
+        test: test_AC_greeting_005_name_of_exactly_80_characters
         file: acceptance/greeting/test_greeting.py
   AC-greeting-006:
     level: api
     then:
       - line: 1
         kind: positive
-        test: test_AC_greeting_006_name_longer_than_50_characters_rejected
+        test: test_AC_greeting_006_name_longer_than_80_characters_rejected
         file: acceptance/greeting/test_greeting.py
       - line: 2
         kind: positive
-        test: test_AC_greeting_006_name_longer_than_50_characters_rejected
+        test: test_AC_greeting_006_name_longer_than_80_characters_rejected
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-007:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_007_blank_name_longer_than_80_characters_rejected
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_007_blank_name_longer_than_80_characters_rejected
         file: acceptance/greeting/test_greeting.py

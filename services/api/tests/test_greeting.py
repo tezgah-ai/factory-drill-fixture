@@ -30,31 +30,30 @@ def get():
     thread.join()
 
 
-@pytest.mark.parametrize(
-    ("path", "message"),
-    [
-        ("/greeting?name=Ada", "Merhaba, Ada!"),
-        ("/greeting", "Merhaba, dünya!"),
-        ("/greeting?name=", "Merhaba, dünya!"),
-        ("/greeting?name=%20%20", "Merhaba, dünya!"),
-    ],
-)
-def test_greeting_message(get, record_property, path, message):
+def test_greeting_message(get, record_property):
     record_property("wi", "add-greeting#1.1")
-    assert get(path) == (200, {"message": message})
+    assert get("/greeting?name=Ada") == (200, {"message": "Merhaba, Ada!"})
 
 
-def test_greeting_accepts_name_of_50_code_points(get, record_property):
-    record_property("wi", "add-greeting#1.2")
-    name = "ş" * 50
+@pytest.mark.parametrize("path", ["/greeting", "/greeting?name=", "/greeting?name=%20%20"])
+def test_greeting_uses_default_name(get, record_property, path):
+    record_property("wi", "update-greeting-defaults#1.1")
+    assert get(path) == (200, {"message": "Merhaba, ziyaretçi!"})
+
+
+@pytest.mark.parametrize("length", [51, 80])
+def test_greeting_accepts_name_up_to_80_code_points(get, record_property, length):
+    record_property("wi", "update-greeting-defaults#1.2")
+    name = "ş" * length
     assert get(f"/greeting?name={quote(name)}") == (200, {"message": f"Merhaba, {name}!"})
 
 
-def test_greeting_rejects_name_of_51_code_points(get, record_property):
-    record_property("wi", "add-greeting#1.2")
-    status, body = get(f"/greeting?name={quote('ş' * 51)}")
+@pytest.mark.parametrize("char", ["ş", " "])
+def test_greeting_rejects_name_of_81_code_points(get, record_property, char):
+    record_property("wi", "update-greeting-defaults#1.2")
+    status, body = get(f"/greeting?name={quote(char * 81)}")
     assert status == 400
-    assert body.get("error")
+    assert "80" in body.get("error", "")
 
 
 def test_greeting_route_is_served_alongside_health(get, record_property):
