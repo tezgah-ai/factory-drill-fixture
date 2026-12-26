@@ -230,20 +230,22 @@ def clock():
     return FakeClock()
 
 
-@pytest.fixture
-def clocked_store(clock):
-    return NoteStore(clock=clock)
+def _clocked_store(clock):
+    """Verilen saati kullanan depo. Fixture değil: saat desteği yokken test error değil failure verir."""
+    try:
+        return NoteStore(clock=clock)
+    except TypeError:
+        pytest.fail("NoteStore henüz `clock` parametresini kabul etmiyor")
 
 
-@pytest.fixture
-def served_store(clocked_store, monkeypatch):
+def _serve_clocked_store(clock, monkeypatch):
     """HTTP sunucusu bu testte saati değiştirilebilen depoyu kullanır."""
-    monkeypatch.setattr("app.server.STORE", clocked_store)
-    return clocked_store
+    monkeypatch.setattr("app.server.STORE", _clocked_store(clock))
 
 
-def test_age_is_counted_from_each_notes_creation(clock, clocked_store, record_property):
+def test_age_is_counted_from_each_notes_creation(clock, record_property):
     record_property("wi", "add-note-expiry#1.1")
+    clocked_store = _clocked_store(clock)
     old = clocked_store.create("eski", color="blue")
     assert old == {"id": old["id"], "text": "eski", "color": "blue"}
     clock.now += 10 * DAY
@@ -265,8 +267,9 @@ def test_age_is_counted_from_each_notes_creation(clock, clocked_store, record_pr
     ],
     ids=["create", "get", "list", "delete"],
 )
-def test_every_operation_permanently_removes_expired_notes(operation, clock, clocked_store, record_property):
+def test_every_operation_permanently_removes_expired_notes(operation, clock, record_property):
     record_property("wi", "add-note-expiry#1.2")
+    clocked_store = _clocked_store(clock)
     created_at = clock.now
     expired = clocked_store.create("a")
     other = clocked_store.create("b")
@@ -279,8 +282,9 @@ def test_every_operation_permanently_removes_expired_notes(operation, clock, clo
     assert expired["id"] not in [note["id"] for note in clocked_store.list_all()]
 
 
-def test_concurrent_access_to_expired_notes(clock, clocked_store, record_property):
+def test_concurrent_access_to_expired_notes(clock, record_property):
     record_property("wi", "add-note-expiry#1.3")
+    clocked_store = _clocked_store(clock)
     workers = 8
     for _ in range(20):
         ids = [clocked_store.create("a")["id"] for _ in range(100)]
@@ -297,37 +301,42 @@ def test_concurrent_access_to_expired_notes(clock, clocked_store, record_propert
         assert results == [([], None, False)] * workers
 
 
-def test_note_exactly_30_days_old_is_not_readable(clock, served_store, request_json, record_property):
+def test_note_exactly_30_days_old_is_not_readable(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
+    _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     clock.now += 30 * DAY
     assert request_json("GET", f"/notes/{note['id']}") == NOT_FOUND
 
 
-def test_note_one_second_short_of_30_days_is_readable(clock, served_store, request_json, record_property):
+def test_note_one_second_short_of_30_days_is_readable(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
+    _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     clock.now += 30 * DAY - 1
     assert request_json("GET", f"/notes/{note['id']}") == (200, note)
 
 
-def test_list_omits_31_day_old_note_and_keeps_new_one(clock, served_store, request_json, record_property):
+def test_list_omits_31_day_old_note_and_keeps_new_one(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
+    _serve_clocked_store(clock, monkeypatch)
     request_json("POST", "/notes", {"text": "eski"})
     clock.now += 31 * DAY
     _, new = request_json("POST", "/notes", {"text": "yeni"})
     assert request_json("GET", "/notes") == (200, {"notes": [new]})
 
 
-def test_deleting_untouched_31_day_old_note_returns_404(clock, served_store, request_json, record_property):
+def test_deleting_untouched_31_day_old_note_returns_404(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
+    _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     clock.now += 31 * DAY
     assert request_json("DELETE", f"/notes/{note['id']}") == NOT_FOUND
 
 
-def test_reading_does_not_extend_lifetime(clock, served_store, request_json, record_property):
+def test_reading_does_not_extend_lifetime(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
+    _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     path = f"/notes/{note['id']}"
     clock.now += 29 * DAY
