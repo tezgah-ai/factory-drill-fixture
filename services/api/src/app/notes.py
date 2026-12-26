@@ -5,7 +5,14 @@ import itertools
 import threading
 
 
+MAX_TEXT_LENGTH = 1000
+
+
 class EmptyNote(ValueError):
+    pass
+
+
+class NoteTooLong(ValueError):
     pass
 
 
@@ -18,8 +25,11 @@ class NoteStore:
     def create(self, text: str) -> dict:
         if not isinstance(text, str) or not text.strip():
             raise EmptyNote("Not metni boş olamaz")
+        text = text.strip()
+        if len(text) > MAX_TEXT_LENGTH:
+            raise NoteTooLong(f"Not en fazla {MAX_TEXT_LENGTH} karakter olabilir")
         with self._lock:
-            note = {"id": next(self._ids), "text": text.strip()}
+            note = {"id": next(self._ids), "text": text}
             self._notes[note["id"]] = note
         return note
 
