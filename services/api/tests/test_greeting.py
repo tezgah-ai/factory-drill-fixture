@@ -95,6 +95,61 @@ def test_greeting_length_limit_applies_to_name_only(get, record_property):
     assert get(f"/greeting?name={quote(name + 'ş')}&title=prof")[0] == 400
 
 
+@pytest.mark.parametrize("lang", ["en", "EN", "En", "eN"])
+def test_greeting_reads_lang_case_insensitively(get, record_property, lang):
+    record_property("wi", "add-english-greeting#1.1")
+    assert get(f"/greeting?name=Ada&lang={lang}") == (200, {"message": "Hello, Ada!"})
+
+
+@pytest.mark.parametrize("query", ["lang=en", "name=&lang=en", "name=%20%20&lang=en"])
+def test_greeting_uses_english_default_name(get, record_property, query):
+    record_property("wi", "add-english-greeting#1.2")
+    assert get(f"/greeting?{query}") == (200, {"message": "Hello, visitor!"})
+
+
+@pytest.mark.parametrize("lang", ["tr", "de", "english", "", "%20en", "en%20"])
+def test_greeting_stays_turkish_for_other_lang_values(get, record_property, lang):
+    record_property("wi", "add-english-greeting#1.2")
+    assert get("/greeting?name=Ada&lang=en") == (200, {"message": "Hello, Ada!"})
+    assert get(f"/greeting?name=Ada&lang={lang}") == (200, {"message": "Merhaba, Ada!"})
+
+
+@pytest.mark.parametrize(
+    "value, title",
+    [("dr", "Dr."), ("av", "Av."), ("prof", "Prof. Dr."), ("doc", "Doç. Dr."), ("DOC", "Doç. Dr.")],
+)
+def test_greeting_adds_title_to_english_message(get, record_property, value, title):
+    record_property("wi", "add-english-greeting#1.3")
+    assert get(f"/greeting?name=Ada&title={value}&lang=en") == (200, {"message": f"Hello, {title} Ada!"})
+
+
+@pytest.mark.parametrize(
+    "query, message",
+    [
+        ("name=Ada&title=kaptan", "Hello, Ada!"),
+        ("title=dr", "Hello, visitor!"),
+        ("name=%20%20&title=dr", "Hello, visitor!"),
+    ],
+)
+def test_greeting_applies_title_rules_to_english_message(get, record_property, query, message):
+    record_property("wi", "add-english-greeting#1.3")
+    assert get(f"/greeting?{query}&lang=en") == (200, {"message": message})
+
+
+@pytest.mark.parametrize("char", ["ş", " "])
+def test_greeting_length_limit_and_error_are_same_in_both_languages(get, record_property, char):
+    record_property("wi", "add-english-greeting#1.4")
+    name = "ş" * 80
+    assert get(f"/greeting?name={quote(name)}&title=prof&lang=en") == (
+        200,
+        {"message": f"Hello, Prof. Dr. {name}!"},
+    )
+    path = f"/greeting?name={quote(char * 81)}"
+    status, body = get(f"{path}&lang=en")
+    assert status == 400
+    assert (status, body) == get(path)
+
+
 def test_greeting_route_is_served_alongside_health(get, record_property):
     record_property("wi", "add-greeting#1.3")
     assert get("/health")[0] == 200

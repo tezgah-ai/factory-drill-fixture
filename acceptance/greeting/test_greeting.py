@@ -107,3 +107,66 @@ def test_AC_greeting_015_title_not_counted_in_name_length_limit(api, record_prop
     status, body = api.get(f"/greeting?name={quote(name)}&title=dr")
     assert status == 200  # AC-greeting-015/1
     assert body["message"] == "Merhaba, Dr. " + name + "!"  # AC-greeting-015/2
+
+
+def test_AC_greeting_016_greets_by_name_in_english(api, record_property):
+    record_property("wi", "AC-greeting-016")
+    status, body = api.get("/greeting?name=Ada&lang=en")
+    assert status == 200  # AC-greeting-016/1
+    assert body == {"message": "Hello, Ada!"}  # AC-greeting-016/2
+
+
+def test_AC_greeting_017_greets_without_name_in_english(api, record_property):
+    record_property("wi", "AC-greeting-017")
+    status, body = api.get("/greeting?lang=en")
+    assert status == 200  # AC-greeting-017/1
+    assert body == {"message": "Hello, visitor!"}  # AC-greeting-017/2
+
+
+def test_AC_greeting_018_blank_name_in_english(api, record_property):
+    record_property("wi", "AC-greeting-018")
+    status, body = api.get("/greeting?name=%20%20&lang=en")
+    assert status == 200  # AC-greeting-018/1
+    assert body == {"message": "Hello, visitor!"}  # AC-greeting-018/2
+
+
+def test_AC_greeting_019_uppercase_language_value(api, record_property):
+    record_property("wi", "AC-greeting-019")
+    status, body = api.get("/greeting?name=Ada&lang=EN")
+    assert status == 200  # AC-greeting-019/1
+    assert body == {"message": "Hello, Ada!"}  # AC-greeting-019/2
+
+
+def test_AC_greeting_020_turkish_language_value(api, record_property):
+    record_property("wi", "AC-greeting-020")
+    status, body = api.get("/greeting?name=Ada&lang=tr")
+    assert status == 200  # AC-greeting-020/1
+    assert body == {"message": "Merhaba, Ada!"}  # AC-greeting-020/2
+
+
+def test_AC_greeting_021_unrecognized_language_value(api, record_property):
+    record_property("wi", "AC-greeting-021")
+    status, body = api.get("/greeting?name=Ada&lang=de")
+    assert status == 200  # AC-greeting-021/1
+    assert body == {"message": "Merhaba, Ada!"}  # AC-greeting-021/2
+
+
+def test_AC_greeting_022_long_name_rejected_in_english(api, record_property):
+    record_property("wi", "AC-greeting-022")
+    status, body = api.get("/greeting?name=" + "a" * 81 + "&lang=en")
+    assert status == 400  # AC-greeting-022/1
+    assert (body or {}).get("error")  # AC-greeting-022/2
+
+
+def test_AC_greeting_023_title_in_english(api, record_property):
+    record_property("wi", "AC-greeting-023")
+    status, body = api.get("/greeting?name=Ada&title=doc&lang=en")
+    assert status == 200  # AC-greeting-023/1
+    assert body == {"message": "Hello, Doç. Dr. Ada!"}  # AC-greeting-023/2
+
+
+def test_AC_greeting_024_title_without_name_in_english(api, record_property):
+    record_property("wi", "AC-greeting-024")
+    status, body = api.get("/greeting?title=dr&lang=en")
+    assert status == 200  # AC-greeting-024/1
+    assert body == {"message": "Hello, visitor!"}  # AC-greeting-024/2
