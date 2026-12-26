@@ -1,0 +1,27 @@
+schema: factory/intent@1
+work_item: WI-01MATAJC81RCBEKFQN3HMXX4EA
+issue: 227
+change_id: add-morning-greeting
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-greeting-001, kind: modified}
+  - {scenario: AC-greeting-002, kind: modified}
+  - {scenario: AC-greeting-003, kind: modified}
+  - {scenario: AC-greeting-004, kind: modified}
+  - {scenario: AC-greeting-005, kind: modified}
+  - {scenario: AC-greeting-020, kind: modified}
+  - {scenario: AC-greeting-021, kind: modified}
+  - {scenario: AC-greeting-027, kind: modified}
+nondeterministic:
+  - AC-greeting-001
+  - AC-greeting-002
+  - AC-greeting-003
+  - AC-greeting-004
+  - AC-greeting-005
+  - AC-greeting-020
+  - AC-greeting-021
+  - AC-greeting-027
+  - AC-greeting-029
+open_questions: []
