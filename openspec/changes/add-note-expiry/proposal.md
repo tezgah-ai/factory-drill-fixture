@@ -38,12 +38,12 @@ Yok
 
 ### Mevcut durum
 
-- Bir not yalnızca `id` ve `text` tutar; oluşturulma zamanı kaydedilmez. `factory-drill-fixture:services/api/src/app/notes.py:32`
-- Notlar bellekte tutulur. `factory-drill-fixture:services/api/src/app/notes.py:21`
-- Bir not yalnızca `DELETE /notes/{id}` isteğiyle silinir. `factory-drill-fixture:services/api/src/app/notes.py:43`
-- Bugün `GET /notes/{id}` notun yaşı ne olursa olsun `200` ve notu döner. `factory-drill-fixture:services/api/src/app/server.py:31`
-- Bugün `GET /notes` yaşı ne olursa olsun bütün kayıtlı notları döner. `factory-drill-fixture:services/api/src/app/server.py:36`
-- Bugün eski bir not için `DELETE /notes/{id}` `204` döner. `factory-drill-fixture:services/api/src/app/server.py:40`
+- Bir not `id`, `text` ve verilmişse `color` tutar; oluşturulma zamanı kaydedilmez. `factory-drill-fixture:services/api/src/app/notes.py:41`
+- Notlar bellekte tutulur. `factory-drill-fixture:services/api/src/app/notes.py:26`
+- Bir not yalnızca `DELETE /notes/{id}` isteğiyle silinir. `factory-drill-fixture:services/api/src/app/notes.py:54`
+- Bugün `GET /notes/{id}` notun yaşı ne olursa olsun `200` ve notu döner. `factory-drill-fixture:services/api/src/app/server.py:32`
+- Bugün `GET /notes` yaşı ne olursa olsun bütün kayıtlı notları döner. `factory-drill-fixture:services/api/src/app/server.py:37`
+- Bugün eski bir not için `DELETE /notes/{id}` `204` döner. `factory-drill-fixture:services/api/src/app/server.py:41`
 - Acceptance test'ler uygulamaya yalnızca preview URL'i üzerinden erişir. `factory-drill-fixture:acceptance/conftest.py:42`
 
 ### Değişecekler ve eklenecekler
