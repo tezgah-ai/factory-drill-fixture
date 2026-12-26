@@ -44,7 +44,7 @@ def delete_note(match, body, query):
     return 404, {"error": "Not bulunamadı"}
 
 
-TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr."}
+TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr.", "muh": "Müh."}
 
 
 def greeting(match, body, query):
