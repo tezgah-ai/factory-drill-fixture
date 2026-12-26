@@ -35,7 +35,9 @@ def get_note(match, body, query):
 
 
 def list_notes(match, body, query):
-    return 200, {"notes": STORE.list_all()}
+    q = query.get("q", "")
+    notes = STORE.search(q) if q.strip() else STORE.list_all()
+    return 200, {"notes": notes}
 
 
 def delete_note(match, body, query):

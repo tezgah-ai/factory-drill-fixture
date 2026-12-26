@@ -10,6 +10,13 @@ from collections.abc import Callable
 MAX_TEXT_LENGTH = 1000
 NOTE_TTL_SECONDS = 30 * 24 * 60 * 60
 COLORS = ("yellow", "blue", "green", "red")
+_I_VARIANTS = str.maketrans("İIı", "iii")
+
+
+def _fold(text: str) -> str:
+    """Aramada karşılaştırma biçimi: büyük/küçük harf ve i çeşitleri eşitlenir."""
+    # Çeviri önce yapılır: casefold `İ` harfini `i` + birleşen nokta olarak verir.
+    return text.translate(_I_VARIANTS).casefold()
 
 
 class EmptyNote(ValueError):
@@ -60,6 +67,11 @@ class NoteStore:
         with self._lock:
             self._purge_expired()
             return list(self._notes.values())
+
+    def search(self, query: str) -> list[dict]:
+        """Metninde ifade geçen notları oluşturulma sırasıyla verir."""
+        needle = _fold(query.strip())
+        return [note for note in self.list_all() if needle in _fold(note["text"])]
 
     def delete(self, note_id: int) -> bool:
         with self._lock:
