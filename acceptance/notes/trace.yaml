@@ -395,3 +395,78 @@ scenarios:
         kind: positive
         test: test_AC_notes_033_search_counts_matching_notes
         file: acceptance/notes/test_notes.py
+  AC-notes-034:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_034_delete_all_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_034_delete_all_notes
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_034_delete_all_notes
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: positive
+        test: test_AC_notes_034_delete_all_notes
+        file: acceptance/notes/test_notes.py
+      - line: 5
+        kind: positive
+        test: test_AC_notes_034_delete_all_notes
+        file: acceptance/notes/test_notes.py
+  AC-notes-035:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_035_delete_all_without_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_035_delete_all_without_notes
+        file: acceptance/notes/test_notes.py
+  AC-notes-036:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_036_new_note_after_delete_all
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_036_new_note_after_delete_all
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_036_new_note_after_delete_all
+        file: acceptance/notes/test_notes.py
+  AC-notes-037:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_037_delete_all_with_query_is_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_037_delete_all_with_query_is_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_037_delete_all_with_query_is_rejected
+        file: acceptance/notes/test_notes.py
+  AC-notes-038:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_038_delete_with_empty_id_deletes_nothing
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_038_delete_with_empty_id_deletes_nothing
+        file: acceptance/notes/test_notes.py

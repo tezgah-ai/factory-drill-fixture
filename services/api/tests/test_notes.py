@@ -493,3 +493,95 @@ def test_expired_note_is_not_counted(path, clock, monkeypatch, request_json, rec
     _, new = request_json("POST", "/notes", {"text": "süt yeni"})
     clock.now += 20 * DAY
     assert request_json("GET", path) == (200, {"notes": [new], "count": 1})
+
+
+def _delete_all(store):
+    """Depodaki bütün notları siler. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "delete_all"):
+        pytest.fail("NoteStore henüz `delete_all` metodunu sunmuyor")
+    store.delete_all()
+
+
+def test_delete_all_removes_every_note(clock, record_property):
+    record_property("wi", "add-note-bulk-delete#1.1")
+    store = _clocked_store(clock)
+    _delete_all(store)
+    assert store.list_all() == []
+    created = [store.create("a"), store.create("b", color="blue")]
+    _delete_all(store)
+    assert store.list_all() == []
+    assert [store.get(note["id"]) for note in created] == [None, None]
+    # Silinen notların oluşturulma zamanları da temizlenmiştir: süreleri dolunca depo çalışmaya devam eder.
+    clock.now += 31 * DAY
+    assert store.list_all() == []
+    new = store.create("c")
+    assert new["id"] > created[-1]["id"]
+    assert store.list_all() == [new]
+
+
+def test_delete_all_is_safe_with_concurrent_creates(clock, record_property):
+    record_property("wi", "add-note-bulk-delete#1.1")
+    store = _clocked_store(clock)
+    workers = 8
+    barrier = threading.Barrier(workers)
+
+    def work(worker):
+        barrier.wait(timeout=10)
+        for _ in range(200):
+            if worker % 2:
+                _delete_all(store)
+            else:
+                store.create("a")
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(work, range(workers)))
+    # Not ile oluşturulma zamanı birbirinden ayrı kalmışsa süre dolumu hata verir ya da not kalır.
+    clock.now += 31 * DAY
+    assert store.list_all() == []
+
+
+def test_delete_notes_route_removes_all_notes(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-bulk-delete#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    _, first = request_json("POST", "/notes", {"text": "a"})
+    _, second = request_json("POST", "/notes", {"text": "b", "color": "red"})
+    assert request_json("DELETE", "/notes") == (204, None)
+    assert request_json("GET", "/notes") == (200, {"notes": [], "count": 0})
+    for note in (first, second):
+        assert request_json("GET", f"/notes/{note['id']}") == NOT_FOUND
+    assert request_json("DELETE", "/notes") == (204, None)
+
+
+def test_delete_notes_response_has_no_body(clock, monkeypatch, server_port, record_property):
+    record_property("wi", "add-note-bulk-delete#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    # http.client 204 gövdesini okumaz; gövdeyi görmek için ham socket kullanılır.
+    with socket.create_connection(("127.0.0.1", server_port), timeout=10) as sock:
+        sock.sendall(b"DELETE /notes HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+        raw = b""
+        while chunk := sock.recv(4096):
+            raw += chunk
+    head, _, body = raw.partition(b"\r\n\r\n")
+    assert head.split()[1] == b"204"
+    assert body == b""
+
+
+@pytest.mark.parametrize("path", ["/notes?q=s%C3%BCt", "/notes?q=", "/notes?q", "/notes?q=+++", "/notes?confirm=true"])
+def test_delete_notes_with_query_is_rejected(path, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-bulk-delete#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    _, first = request_json("POST", "/notes", {"text": "süt al"})
+    _, second = request_json("POST", "/notes", {"text": "fatura"})
+    assert request_json("DELETE", path) == (400, {"error": "Toplu silme sorgu parametresi kabul etmez"})
+    assert request_json("GET", "/notes") == (200, {"notes": [first, second], "count": 2})
+
+
+def test_delete_notes_route_does_not_reset_ids(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-bulk-delete#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, deleted = request_json("POST", "/notes", {"text": "a"})
+    assert request_json("DELETE", "/notes") == (204, None)
+    status, created = request_json("POST", "/notes", {"text": "b"})
+    assert status == 201
+    assert created["id"] > deleted["id"]
+    assert request_json("GET", "/notes") == (200, {"notes": [created], "count": 1})
