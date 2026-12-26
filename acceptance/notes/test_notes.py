@@ -1,4 +1,7 @@
 """notes capability'sinin acceptance test'leri."""
+import json
+import urllib.error
+import urllib.request
 import uuid
 from urllib.parse import urlencode
 
@@ -414,3 +417,114 @@ def test_AC_notes_038_delete_with_empty_id_deletes_nothing(api, record_property)
     status, _ = api.delete("/notes/")
     assert status == 404  # AC-notes-038/1
     assert note["id"] in _listed_notes(api)  # AC-notes-038/2
+
+
+def _patch(api, note_id, body):
+    """-> (status, cevap gövdesi)"""
+    status, response = api.call("PATCH", f"/notes/{note_id}", body)
+    return status, response or {}
+
+
+def _read_note(api, note_id):
+    status, note = api.get(f"/notes/{note_id}")
+    assert status == 200
+    return note
+
+
+def test_AC_notes_039_edit_note_text(api, record_property):
+    record_property("wi", "AC-notes-039")
+    note = _create_exact_note(api, "süt al")
+    status, body = _patch(api, note["id"], {"text": "ekmek al"})
+    assert status == 200  # AC-notes-039/1
+    assert body.get("id") == note["id"]  # AC-notes-039/2
+    assert body.get("text") == "ekmek al"  # AC-notes-039/3
+    assert _read_note(api, note["id"])["text"] == "ekmek al"  # AC-notes-039/4
+
+
+def test_AC_notes_040_edited_note_in_list_and_search(api, record_property):
+    record_property("wi", "AC-notes-040")
+    first = _create_exact_note(api, "süt al")
+    second = _create_exact_note(api, "fatura öde")
+    count_before = _note_count(api)
+    _patch(api, first["id"], {"text": "ekmek al"})
+    status, body = api.get("/notes")
+    assert status == 200
+    ids = [note["id"] for note in body["notes"]]
+    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-040/1
+    assert body.get("count") == count_before  # AC-notes-040/2
+    assert first["id"] in _found_notes(api, "ekmek")  # AC-notes-040/3
+    assert first["id"] not in _found_notes(api, "süt")  # AC-notes-040/4
+
+
+def test_AC_notes_041_edit_keeps_color(api, record_property):
+    record_property("wi", "AC-notes-041")
+    status, note = api.post("/notes", {"text": f"mavi not {uuid.uuid4().hex[:8]}", "color": "blue"})
+    assert status == 201
+    status, body = _patch(api, note["id"], {"text": "yeni metin", "color": "red"})
+    assert status == 200  # AC-notes-041/1
+    assert body.get("color") == "blue"  # AC-notes-041/2
+    assert _read_note(api, note["id"]).get("color") == "blue"  # AC-notes-041/3
+
+
+def test_AC_notes_042_edit_with_empty_or_invalid_text(api, record_property):
+    record_property("wi", "AC-notes-042")
+    note = _create_exact_note(api, "süt al")
+    bodies = [{}, {"text": ""}, {"text": "   "}, {"text": 5}, ["ekmek"]]
+    responses = [_patch(api, note["id"], body) for body in bodies]
+    assert [status for status, _ in responses] == [400] * 5  # AC-notes-042/1
+    assert [body.get("error") for _, body in responses] == ["Not metni boş olamaz"] * 5  # AC-notes-042/2
+    assert _read_note(api, note["id"])["text"] == "süt al"  # AC-notes-042/3
+
+
+def test_AC_notes_043_edit_with_1001_characters(api, record_property):
+    record_property("wi", "AC-notes-043")
+    note = _create_exact_note(api, "süt al")
+    status, body = _patch(api, note["id"], {"text": _text_of_length(1001)})
+    assert status == 400  # AC-notes-043/1
+    assert body.get("error") == "Not en fazla 1000 karakter olabilir"  # AC-notes-043/2
+    assert _read_note(api, note["id"])["text"] == "süt al"  # AC-notes-043/3
+
+
+def test_AC_notes_044_edit_strips_surrounding_whitespace(api, record_property):
+    record_property("wi", "AC-notes-044")
+    note = _create_note(api, "boşluklu düzenlenecek")
+    text = _text_of_length(1000)
+    status, body = _patch(api, note["id"], {"text": f"   {text}   "})
+    assert status == 200  # AC-notes-044/1
+    assert body.get("text") == text  # AC-notes-044/2
+
+
+def test_AC_notes_045_edit_missing_note(api, record_property):
+    record_property("wi", "AC-notes-045")
+    deleted = _create_note(api, "silinip düzenlenecek")
+    status, _ = api.delete(f"/notes/{deleted['id']}")
+    assert status == 204
+    missing_ids = (deleted["id"] + 1_000_000, deleted["id"])
+    responses = [_patch(api, note_id, {"text": "ekmek al"}) for note_id in missing_ids]
+    assert [status for status, _ in responses] == [404, 404]  # AC-notes-045/1
+    assert [body.get("error") for _, body in responses] == ["Not bulunamadı"] * 2  # AC-notes-045/2
+    assert [api.get(f"/notes/{note_id}")[0] for note_id in missing_ids] == [404, 404]  # AC-notes-045/3
+
+
+def _patch_raw(api, note_id, data):
+    """JSON olarak kodlanmadan, verilen byte'larla PATCH gönderir. -> (status, cevap gövdesi)"""
+    request = urllib.request.Request(f"{api.base_url}/notes/{note_id}", data=data, method="PATCH",
+                                     headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            status, raw = response.status, response.read()
+    except urllib.error.HTTPError as error:
+        status, raw = error.code, error.read()
+    try:
+        return status, json.loads(raw) if raw else {}
+    except json.JSONDecodeError:
+        return status, {}
+
+
+def test_AC_notes_046_edit_with_unparseable_body(api, record_property):
+    record_property("wi", "AC-notes-046")
+    note = _create_exact_note(api, "süt al")
+    status, body = _patch_raw(api, note["id"], b'{"text": ')
+    assert status == 400  # AC-notes-046/1
+    assert body.get("error") == "Geçersiz JSON"  # AC-notes-046/2
+    assert _read_note(api, note["id"])["text"] == "süt al"  # AC-notes-046/3
