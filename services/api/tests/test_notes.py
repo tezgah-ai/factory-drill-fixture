@@ -1,6 +1,14 @@
+import json
+import socket
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
+from http.server import ThreadingHTTPServer
+
 import pytest
 
 from app.notes import EmptyNote, NoteStore
+from app.server import Handler
 
 
 def test_create_assigns_increasing_ids():
@@ -20,3 +28,116 @@ def test_empty_text_is_rejected():
 
 def test_get_unknown_returns_none():
     assert NoteStore().get(99) is None
+
+
+def test_list_all_returns_notes_in_creation_order(record_property):
+    record_property("wi", "add-note-list-delete#1.1")
+    store = NoteStore()
+    assert store.list_all() == []
+    created = [store.create(text) for text in ("c", "a", "b")]
+    assert store.list_all() == created
+
+
+def test_list_all_returns_a_copy(record_property):
+    record_property("wi", "add-note-list-delete#1.1")
+    store = NoteStore()
+    first = store.create("a")
+    listed = store.list_all()
+    store.create("b")
+    assert listed == [first]
+
+
+def test_delete_removes_only_the_given_note(record_property):
+    record_property("wi", "add-note-list-delete#1.2")
+    store = NoteStore()
+    first = store.create("a")
+    second = store.create("b")
+    assert store.delete(first["id"]) is True
+    assert store.get(first["id"]) is None
+    assert store.list_all() == [second]
+    assert store.delete(first["id"]) is False
+    assert store.delete(99) is False
+
+
+def test_delete_does_not_rewind_ids(record_property):
+    record_property("wi", "add-note-list-delete#1.2")
+    store = NoteStore()
+    store.create("a")
+    last = store.create("b")
+    store.delete(last["id"])
+    assert store.create("c")["id"] > last["id"]
+
+
+def test_concurrent_delete_succeeds_only_once(record_property):
+    record_property("wi", "add-note-list-delete#1.2")
+    store = NoteStore()
+    note_id = store.create("a")["id"]
+    barrier = threading.Barrier(8)
+
+    def delete(_):
+        barrier.wait(timeout=10)
+        return store.delete(note_id)
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(delete, range(8)))
+    assert results.count(True) == 1
+
+
+@pytest.fixture
+def server_port():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    yield server.server_address[1]
+    server.shutdown()
+    server.server_close()
+    thread.join()
+
+
+@pytest.fixture
+def request_json(server_port):
+    def request(method, path, body=None):
+        conn = HTTPConnection("127.0.0.1", server_port, timeout=10)
+        try:
+            conn.request(method, path, body=json.dumps(body) if body is not None else None)
+            response = conn.getresponse()
+            raw = response.read()
+            return response.status, json.loads(raw) if raw else None
+        finally:
+            conn.close()
+
+    return request
+
+
+def test_get_notes_returns_notes_field(request_json, record_property):
+    record_property("wi", "add-note-list-delete#1.3")
+    _, first = request_json("POST", "/notes", {"text": "a"})
+    _, second = request_json("POST", "/notes", {"text": "b"})
+    status, body = request_json("GET", "/notes")
+    assert status == 200
+    assert [note for note in body["notes"] if note["id"] in (first["id"], second["id"])] == [first, second]
+
+
+def test_delete_route_removes_note(request_json, record_property):
+    record_property("wi", "add-note-list-delete#1.4")
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}"
+    assert request_json("DELETE", path) == (204, None)
+    assert request_json("GET", path)[0] == 404
+    assert request_json("DELETE", path) == (404, {"error": "Not bulunamadı"})
+
+
+def test_delete_response_has_no_body(server_port, request_json, record_property):
+    record_property("wi", "add-note-list-delete#1.5")
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    # http.client 204 gövdesini okumaz; gövdeyi görmek için ham socket kullanılır.
+    with socket.create_connection(("127.0.0.1", server_port), timeout=10) as sock:
+        sock.sendall(
+            f"DELETE /notes/{note['id']} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n".encode("ascii")
+        )
+        raw = b""
+        while chunk := sock.recv(4096):
+            raw += chunk
+    head, _, body = raw.partition(b"\r\n\r\n")
+    assert head.split()[1] == b"204"
+    assert body == b""
