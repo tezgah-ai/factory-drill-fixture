@@ -348,3 +348,50 @@ scenarios:
         kind: positive
         test: test_AC_notes_028_color_is_kept_but_not_searched
         file: acceptance/notes/test_notes.py
+  AC-notes-029:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_029_list_has_note_count
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_029_list_has_note_count
+        file: acceptance/notes/test_notes.py
+  AC-notes-030:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_030_count_is_zero_without_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_030_count_is_zero_without_notes
+        file: acceptance/notes/test_notes.py
+  AC-notes-031:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_031_new_note_increases_count
+        file: acceptance/notes/test_notes.py
+  AC-notes-032:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_032_deleted_note_is_not_counted
+        file: acceptance/notes/test_notes.py
+  AC-notes-033:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_033_search_counts_matching_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_033_search_counts_matching_notes
+        file: acceptance/notes/test_notes.py

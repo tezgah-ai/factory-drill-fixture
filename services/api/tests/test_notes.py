@@ -324,7 +324,7 @@ def test_list_omits_31_day_old_note_and_keeps_new_one(clock, monkeypatch, reques
     request_json("POST", "/notes", {"text": "eski"})
     clock.now += 31 * DAY
     _, new = request_json("POST", "/notes", {"text": "yeni"})
-    assert request_json("GET", "/notes") == (200, {"notes": [new]})
+    assert request_json("GET", "/notes") == (200, {"notes": [new], "count": 1})
 
 
 def test_deleting_untouched_31_day_old_note_returns_404(clock, monkeypatch, request_json, record_property):
@@ -400,8 +400,8 @@ def test_get_notes_with_query_returns_matching_notes(clock, monkeypatch, request
     _serve_clocked_store(clock, monkeypatch)
     _, match = request_json("POST", "/notes", {"text": "süt al"})
     request_json("POST", "/notes", {"text": "fatura"})
-    assert request_json("GET", "/notes?" + urlencode({"q": " SÜT "})) == (200, {"notes": [match]})
-    assert request_json("GET", "/notes?q=ekmek") == (200, {"notes": []})
+    assert request_json("GET", "/notes?" + urlencode({"q": " SÜT "})) == (200, {"notes": [match], "count": 1})
+    assert request_json("GET", "/notes?q=ekmek") == (200, {"notes": [], "count": 0})
 
 
 @pytest.mark.parametrize("path", ["/notes", "/notes?q=", "/notes?q=+++", "/notes?q=%20%09"])
@@ -410,7 +410,7 @@ def test_get_notes_without_query_returns_all_notes(path, clock, monkeypatch, req
     _serve_clocked_store(clock, monkeypatch)
     _, first = request_json("POST", "/notes", {"text": "süt al"})
     _, second = request_json("POST", "/notes", {"text": "fatura"})
-    assert request_json("GET", path) == (200, {"notes": [first, second]})
+    assert request_json("GET", path) == (200, {"notes": [first, second], "count": 2})
 
 
 def test_search_omits_expired_matching_note(clock, record_property):
@@ -425,3 +425,71 @@ def test_search_omits_expired_matching_note(clock, record_property):
     # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
     clock.now = created_at
     assert _search(clocked_store, "süt") == [new]
+
+
+@pytest.mark.parametrize("path, expected", [("/notes", 3), ("/notes?q=ekmek", 1), ("/notes?q=yok", 0)])
+def test_get_notes_returns_count(path, expected, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-count#1.1")
+    _serve_clocked_store(clock, monkeypatch)
+    for text in ("süt al", "süt iade et", "ekmek al"):
+        request_json("POST", "/notes", {"text": text})
+    status, body = request_json("GET", path)
+    assert status == 200
+    assert type(body.get("count")) is int
+    assert (body["count"], len(body["notes"])) == (expected, expected)
+
+
+@pytest.mark.parametrize("path", ["/notes", "/notes?q=a"])
+def test_count_matches_notes_when_notes_vanish_during_request(path, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-count#1.2")
+    # Saat ilk okumadan sonra 31 gün ileri sıçrar: depoya ikinci kez bakılırsa notlar silinmiş olur.
+    reads = []
+
+    def jumping_clock():
+        reads.append(None)
+        return clock.now if len(reads) == 1 else clock.now + 31 * DAY
+
+    monkeypatch.setattr("app.server.STORE", _clocked_store(jumping_clock))
+    request_json("POST", "/notes", {"text": "a"})
+    reads.clear()
+    status, body = request_json("GET", path)
+    assert status == 200
+    assert body.get("count") == len(body["notes"])
+
+
+@pytest.mark.parametrize("path", ["/notes", "/notes?q=a"])
+def test_count_matches_notes_during_concurrent_changes(path, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-count#1.2")
+    store = _clocked_store(clock)
+    monkeypatch.setattr("app.server.STORE", store)
+    for _ in range(50):
+        store.create("a")
+    stop = threading.Event()
+
+    def churn():
+        while not stop.is_set():
+            store.delete(store.create("a")["id"])
+
+    writers = [threading.Thread(target=churn, daemon=True) for _ in range(4)]
+    for writer in writers:
+        writer.start()
+    try:
+        for _ in range(100):
+            status, body = request_json("GET", path)
+            assert status == 200
+            assert body.get("count") == len(body["notes"])
+    finally:
+        stop.set()
+        for writer in writers:
+            writer.join(timeout=10)
+
+
+@pytest.mark.parametrize("path", ["/notes", "/notes?q=s%C3%BCt"])
+def test_expired_note_is_not_counted(path, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-count#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    request_json("POST", "/notes", {"text": "süt eski"})
+    clock.now += 10 * DAY
+    _, new = request_json("POST", "/notes", {"text": "süt yeni"})
+    clock.now += 20 * DAY
+    assert request_json("GET", path) == (200, {"notes": [new], "count": 1})
