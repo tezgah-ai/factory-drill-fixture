@@ -56,4 +56,4 @@ Yok
 
 ## Davranış değişiklikleri
 
-- Not oluşturma ve okuma: bugün geçerli metinli bir istek `color` alanında ne olursa olsun `201` döner ve alan yok sayılır → bu işten sonra geçerli bir renk saklanır, geçersiz bir değer `400` ile reddedilir.
+- `Not oluşturma ve okuma`: bugün geçerli metinli bir istek `color` alanında ne olursa olsun `201` döner ve alan yok sayılır → bu işten sonra geçerli bir renk saklanır, geçersiz bir değer `400` ile reddedilir.
