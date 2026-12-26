@@ -365,3 +365,52 @@ def test_AC_notes_033_search_counts_matching_notes(api, record_property):
     status, body = _search(api, phrase)
     assert status == 200  # AC-notes-033/1
     assert body.get("count") == 2  # AC-notes-033/2
+
+
+def test_AC_notes_034_delete_all_notes(api, record_property):
+    record_property("wi", "AC-notes-034")
+    created = [_create_note(api, "toplu silinecek"), _create_exact_note(api, "toplu silinecek renkli", color="blue")]
+    status, body = api.delete("/notes")
+    assert status == 204  # AC-notes-034/1
+    assert body is None  # AC-notes-034/2
+    _, listing = api.get("/notes")
+    assert listing["notes"] == []  # AC-notes-034/3
+    assert listing.get("count") == 0  # AC-notes-034/4
+    assert [api.get(f"/notes/{note['id']}")[0] for note in created] == [404, 404]  # AC-notes-034/5
+
+
+def test_AC_notes_035_delete_all_without_notes(api, record_property):
+    record_property("wi", "AC-notes-035")
+    _delete_all_notes(api)
+    status, body = api.delete("/notes")
+    assert status == 204  # AC-notes-035/1
+    assert body is None  # AC-notes-035/2
+
+
+def test_AC_notes_036_new_note_after_delete_all(api, record_property):
+    record_property("wi", "AC-notes-036")
+    deleted = _create_note(api, "toplu silinen")
+    status, _ = api.delete("/notes")
+    assert status == 204
+    status, created = api.post("/notes", {"text": f"silmeden sonra {uuid.uuid4().hex[:8]}"})
+    assert status == 201  # AC-notes-036/1
+    assert created["id"] != deleted["id"]  # AC-notes-036/2
+    assert list(_listed_notes(api)) == [created["id"]]  # AC-notes-036/3
+
+
+def test_AC_notes_037_delete_all_with_query_is_rejected(api, record_property):
+    record_property("wi", "AC-notes-037")
+    first = _create_exact_note(api, "süt al")
+    second = _create_exact_note(api, "fatura")
+    responses = [api.delete(path) for path in ("/notes?" + urlencode({"q": "süt"}), "/notes?q=")]
+    assert [status for status, _ in responses] == [400, 400]  # AC-notes-037/1
+    assert [(body or {}).get("error") for _, body in responses] == ["Toplu silme sorgu parametresi kabul etmez"] * 2  # AC-notes-037/2
+    assert {first["id"], second["id"]} <= set(_listed_notes(api))  # AC-notes-037/3
+
+
+def test_AC_notes_038_delete_with_empty_id_deletes_nothing(api, record_property):
+    record_property("wi", "AC-notes-038")
+    note = _create_note(api, "kimliksiz silmede kalacak")
+    status, _ = api.delete("/notes/")
+    assert status == 404  # AC-notes-038/1
+    assert note["id"] in _listed_notes(api)  # AC-notes-038/2
