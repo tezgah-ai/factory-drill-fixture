@@ -1,0 +1,97 @@
+## ADDED Requirements
+
+### Requirement: İngilizce mesaj
+Sistem, `lang` query parametresi büyük/küçük harf ayrımı olmadan `en` ise mesajı İngilizce vermelidir (SHALL): `Hello, <ad>!`, `ziyaretçi` kullanılacak durumlarda `Hello, visitor!`. Ad uzunluğu sınırı Türkçe mesajdaki kuralla aynen uygulanmalıdır (SHALL). `lang` yoksa ya da başka bir değerse mesaj Türkçe olmalıdır (SHALL).
+
+#### Scenario: AC-greeting-016 Adla İngilizce selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&lang=en` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Hello, Ada!"}` olur
+
+#### Scenario: AC-greeting-017 Ad verilmeden İngilizce selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?lang=en` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Hello, visitor!"}` olur
+
+#### Scenario: AC-greeting-018 Yalnızca boşluktan oluşan adla İngilizce selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=%20%20&lang=en` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Hello, visitor!"}` olur
+
+#### Scenario: AC-greeting-019 Büyük harfle yazılmış dil değeri
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&lang=EN` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Hello, Ada!"}` olur
+
+#### Scenario: AC-greeting-020 Türkçe dil değeri
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&lang=tr` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
+
+#### Scenario: AC-greeting-021 Tanınmayan dil değeri
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&lang=de` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
+
+#### Scenario: AC-greeting-022 İngilizce selamlamada 80 karakterden uzun ad
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `name` değeri 81 karakter olan ve `lang=en` taşıyan `GET /greeting` isteği gönderir
+- **THEN** cevabın status'ü 400 olur
+- **AND** cevap gövdesinde boş olmayan bir `error` alanı bulunur
+
+#### Scenario: AC-greeting-026 İngilizce mesajda title parametresi yok sayılır
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=doc&lang=en` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Hello, Ada!"}` olur
+
+## MODIFIED Requirements
+
+### Requirement: Adla selamlama
+Sistem, `GET /greeting` isteğine `name` query parametresindeki adı içeren bir selamlama mesajıyla cevap vermelidir (SHALL). Ad verilmemişse, boşsa ya da yalnızca boşluktan oluşuyorsa mesajda `ziyaretçi` kullanılmalıdır (SHALL). `title` query parametresi yok sayılmalıdır (SHALL). İngilizce mesajda "İngilizce mesaj" gereksinimi geçerli olmalıdır (SHALL).
+
+#### Scenario: AC-greeting-001 Adla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
+
+#### Scenario: AC-greeting-002 Ad verilmeden selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
+
+#### Scenario: AC-greeting-003 Boş ad
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
+
+#### Scenario: AC-greeting-004 Yalnızca boşluktan oluşan ad
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=%20%20` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
+
+#### Scenario: AC-greeting-025 title parametresi yok sayılır
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=dr` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
+
+## REMOVED Requirements
+
+### Requirement: Ünvanla selamlama
+**Reason**: Selamlamadaki ünvan özelliğini kullanan yok.
+**Migration**: İstemci `title` göndermeyi bırakabilir; gönderirse parametre yok sayılır.
+
+### Requirement: İngilizce selamlama
+**Reason**: Ünvana bağlı senaryoları (AC-greeting-023, AC-greeting-024) kalkıyor.
+**Migration**: Kalan davranış "İngilizce mesaj" gereksinimine aynı senaryo ID'leriyle taşınır.

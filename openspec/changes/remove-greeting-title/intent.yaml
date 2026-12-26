@@ -1,0 +1,20 @@
+schema: factory/intent@1
+work_item: WI-01MAT65F5712DAB76W27KVNX8F
+issue: 194
+change_id: remove-greeting-title
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-greeting-008, kind: removed}
+  - {scenario: AC-greeting-009, kind: removed}
+  - {scenario: AC-greeting-010, kind: removed}
+  - {scenario: AC-greeting-011, kind: removed}
+  - {scenario: AC-greeting-012, kind: removed}
+  - {scenario: AC-greeting-013, kind: removed}
+  - {scenario: AC-greeting-014, kind: removed}
+  - {scenario: AC-greeting-015, kind: removed}
+  - {scenario: AC-greeting-023, kind: removed}
+  - {scenario: AC-greeting-024, kind: removed}
+nondeterministic: []
+open_questions: []
