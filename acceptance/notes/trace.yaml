@@ -141,3 +141,103 @@ scenarios:
         kind: positive
         test: test_AC_notes_011_limit_counts_characters_not_bytes
         file: acceptance/notes/test_notes.py
+  AC-notes-012:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_012_create_and_read_colored_note
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_012_create_and_read_colored_note
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_012_create_and_read_colored_note
+        file: acceptance/notes/test_notes.py
+  AC-notes-013:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_013_color_in_list
+        file: acceptance/notes/test_notes.py
+  AC-notes-014:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_014_all_valid_colors
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_014_all_valid_colors
+        file: acceptance/notes/test_notes.py
+  AC-notes-015:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_015_uppercase_color
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_015_uppercase_color
+        file: acceptance/notes/test_notes.py
+  AC-notes-016:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_016_note_without_color
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_016_note_without_color
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_016_note_without_color
+        file: acceptance/notes/test_notes.py
+  AC-notes-017:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_017_null_color
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_017_null_color
+        file: acceptance/notes/test_notes.py
+  AC-notes-018:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_018_unlisted_color_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_018_unlisted_color_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_018_unlisted_color_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: negative
+        test: test_AC_notes_018_unlisted_color_rejected
+        file: acceptance/notes/test_notes.py
+  AC-notes-019:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_019_non_string_or_blank_color_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_019_non_string_or_blank_color_rejected
+        file: acceptance/notes/test_notes.py

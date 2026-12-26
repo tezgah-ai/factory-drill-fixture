@@ -164,3 +164,48 @@ def test_post_too_long_text_returns_400(request_json, record_property):
     assert request_json("POST", "/notes", {"text": text}) == (400, {"error": "Not en fazla 1000 karakter olabilir"})
     _, listed = request_json("GET", "/notes")
     assert text not in [note["text"] for note in listed["notes"]]
+
+
+def test_invalid_color_is_rejected(record_property):
+    record_property("wi", "add-note-color#1.1")
+    # Import burada: hata sınıfı henüz yokken dosyadaki öteki testler çalışmaya devam eder.
+    from app.notes import InvalidColor
+
+    store = NoteStore()
+    for color in ("purple", "", "   ", 5, ["red"], {}):
+        with pytest.raises(InvalidColor) as error:
+            store.create("a", color=color)
+        assert str(error.value) == "Renk yellow, blue, green ya da red olmalı"
+    assert store.list_all() == []
+
+
+def test_valid_color_is_stored_lowercase(record_property):
+    record_property("wi", "add-note-color#1.2")
+    store = NoteStore()
+    for color in ("yellow", "Blue", "GREEN", "red"):
+        note = store.create("a", color=color)
+        assert note == {"id": note["id"], "text": "a", "color": color.lower()}
+        assert store.get(note["id"]) == note
+
+
+def test_note_without_color_has_no_color_field(record_property):
+    record_property("wi", "add-note-color#1.2")
+    store = NoteStore()
+    assert store.create("a", color=None) == {"id": 1, "text": "a"}
+    assert store.create("b") == {"id": 2, "text": "b"}
+
+
+def test_post_note_with_color(request_json, record_property):
+    record_property("wi", "add-note-color#1.3")
+    status, note = request_json("POST", "/notes", {"text": "a", "color": "Red"})
+    assert (status, note.get("color")) == (201, "red")
+    assert request_json("GET", f"/notes/{note['id']}") == (200, note)
+
+
+def test_post_invalid_color_returns_400(request_json, record_property):
+    record_property("wi", "add-note-color#1.3")
+    text = "geçersiz renkli not"
+    response = request_json("POST", "/notes", {"text": text, "color": "purple"})
+    assert response == (400, {"error": "Renk yellow, blue, green ya da red olmalı"})
+    _, listed = request_json("GET", "/notes")
+    assert text not in [note["text"] for note in listed["notes"]]
