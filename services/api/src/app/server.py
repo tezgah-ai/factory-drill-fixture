@@ -33,9 +33,6 @@ def get_note(match, body, query):
     return (200, note) if note else (404, {"error": "Not bulunamadı"})
 
 
-<<<<<<< HEAD
-TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr."}
-=======
 def list_notes(match, body, query):
     return 200, {"notes": STORE.list_all()}
 
@@ -44,7 +41,9 @@ def delete_note(match, body, query):
     if STORE.delete(int(match.group(1))):
         return 204, None
     return 404, {"error": "Not bulunamadı"}
->>>>>>> origin/main
+
+
+TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr."}
 
 
 def greeting(match, body, query):
