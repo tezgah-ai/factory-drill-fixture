@@ -89,3 +89,55 @@ scenarios:
         kind: negative
         test: test_AC_notes_007_deleted_id_is_not_reused
         file: acceptance/notes/test_notes.py
+  AC-notes-008:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_008_exactly_1000_characters
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_008_exactly_1000_characters
+        file: acceptance/notes/test_notes.py
+  AC-notes-009:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_009_1001_characters_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_009_1001_characters_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_009_1001_characters_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: negative
+        test: test_AC_notes_009_1001_characters_rejected
+        file: acceptance/notes/test_notes.py
+  AC-notes-010:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_010_surrounding_whitespace_not_counted
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_010_surrounding_whitespace_not_counted
+        file: acceptance/notes/test_notes.py
+  AC-notes-011:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_011_limit_counts_characters_not_bytes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_011_limit_counts_characters_not_bytes
+        file: acceptance/notes/test_notes.py

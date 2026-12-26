@@ -85,3 +85,43 @@ def test_AC_notes_007_deleted_id_is_not_reused(api, record_property):
     assert status == 204
     created = _create_note(api, "yeni not")
     assert created["id"] != deleted["id"]  # AC-notes-007/1
+
+
+def _text_of_length(length):
+    """Tam `length` karakterlik, her çağrıda farklı ve boşluk içermeyen metin."""
+    return uuid.uuid4().hex.ljust(length, "a")
+
+
+def test_AC_notes_008_exactly_1000_characters(api, record_property):
+    record_property("wi", "AC-notes-008")
+    text = _text_of_length(1000)
+    status, created = api.post("/notes", {"text": text})
+    assert status == 201  # AC-notes-008/1
+    status, read = api.get(f"/notes/{created['id']}")
+    assert status == 200 and read["text"] == text  # AC-notes-008/2
+
+
+def test_AC_notes_009_1001_characters_rejected(api, record_property):
+    record_property("wi", "AC-notes-009")
+    text = _text_of_length(1001)
+    status, body = api.post("/notes", {"text": text})
+    assert status == 400  # AC-notes-009/1
+    assert (body or {}).get("error") == "Not en fazla 1000 karakter olabilir"  # AC-notes-009/2
+    assert "id" not in (body or {})  # AC-notes-009/3
+    assert text not in _listed_notes(api).values()  # AC-notes-009/4
+
+
+def test_AC_notes_010_surrounding_whitespace_not_counted(api, record_property):
+    record_property("wi", "AC-notes-010")
+    text = _text_of_length(1000)
+    status, created = api.post("/notes", {"text": f"   {text}   "})
+    assert status == 201  # AC-notes-010/1
+    assert created["text"] == text  # AC-notes-010/2
+
+
+def test_AC_notes_011_limit_counts_characters_not_bytes(api, record_property):
+    record_property("wi", "AC-notes-011")
+    text = "ş" * 1000
+    status, created = api.post("/notes", {"text": text})
+    assert status == 201  # AC-notes-011/1
+    assert created["text"] == text  # AC-notes-011/2
