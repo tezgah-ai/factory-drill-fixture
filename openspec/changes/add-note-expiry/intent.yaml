@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT65XYRZKPE5FWM4CKQQHJZ
+issue: 196
+change_id: add-note-expiry
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
