@@ -77,3 +77,91 @@ scenarios:
         kind: positive
         test: test_AC_greeting_007_blank_name_longer_than_80_characters_rejected
         file: acceptance/greeting/test_greeting.py
+  AC-greeting-008:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_008_doctor_title
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_008_doctor_title
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-009:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_009_lawyer_title
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_009_lawyer_title
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-010:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_010_professor_title
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_010_professor_title
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-011:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_011_associate_professor_title
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_011_associate_professor_title
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-012:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_012_uppercase_title_value
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_012_uppercase_title_value
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-013:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_013_unrecognized_title_value
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_013_unrecognized_title_value
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-014:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_014_title_without_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_014_title_without_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-015:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_015_title_not_counted_in_name_length_limit
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_015_title_not_counted_in_name_length_limit
+        file: acceptance/greeting/test_greeting.py
