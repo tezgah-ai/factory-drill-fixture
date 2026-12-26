@@ -1,0 +1,68 @@
+schema: factory/trace@1
+scenarios:
+  AC-greeting-001:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_001_greets_by_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_001_greets_by_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-002:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_002_greets_without_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_002_greets_without_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-003:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_003_empty_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_003_empty_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-004:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_004_blank_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_004_blank_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-005:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_005_name_of_exactly_50_characters
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_005_name_of_exactly_50_characters
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-006:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_006_name_longer_than_50_characters_rejected
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_006_name_longer_than_50_characters_rejected
+        file: acceptance/greeting/test_greeting.py
