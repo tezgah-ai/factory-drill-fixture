@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Notlarda arama
-Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca metninde bu ifade geçen notları oluşturulma sırasıyla listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
+Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları oluşturulma sırasıyla listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
 
 #### Scenario: AC-notes-020 Yalnızca eşleşen notlar listelenir
 - **GIVEN** kullanıcı sırayla `süt al`, `fatura öde` ve `yarın süt iade et` notlarını oluşturmuş
@@ -62,7 +62,7 @@ Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde y
 ## MODIFIED Requirements
 
 ### Requirement: Notları listeleme
-Sistem, arama ifadesi verilmediğinde kayıtlı bütün notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL).
+Sistem, arama ifadesi verilmediğinde süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş

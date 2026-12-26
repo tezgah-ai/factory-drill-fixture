@@ -35,17 +35,19 @@ Yok
 
 ### Mevcut durum
 
-- `GET /notes` sorgu parametrelerine bakmadan bütün notları döner; bugün `GET /notes?q=süt` isteği de `200` ile bütün notları verir: `factory-drill-fixture:services/api/src/app/server.py:38`
-- Sorgu parametreleri handler'lara zaten iletiliyor: `factory-drill-fixture:services/api/src/app/server.py:85`
-- Notlar bellekte tutulur ve oluşturulma sırasıyla listelenir: `factory-drill-fixture:services/api/src/app/notes.py:52`
-- Not metni baştaki ve sondaki boşluklar atılarak saklanır: `factory-drill-fixture:services/api/src/app/notes.py:33`
-- Renkli notta `color` alanı notla birlikte saklanır ve döner: `factory-drill-fixture:services/api/src/app/notes.py:43`
+- `GET /notes` sorgu parametrelerine bakmadan süresi dolmamış bütün notları döner; bugün `GET /notes?q=süt` isteği de `200` ile bu notların hepsini verir: `factory-drill-fixture:services/api/src/app/server.py:38`
+- Sorgu parametreleri handler'lara zaten iletiliyor: `factory-drill-fixture:services/api/src/app/server.py:81`
+- Notlar bellekte tutulur ve oluşturulma sırasıyla listelenir: `factory-drill-fixture:services/api/src/app/notes.py:62`
+- Süresi 30 günü dolan notlar listelemeden önce silinir: `factory-drill-fixture:services/api/src/app/notes.py:61`
+- Not metni baştaki ve sondaki boşluklar atılarak saklanır: `factory-drill-fixture:services/api/src/app/notes.py:38`
+- Renkli notta `color` alanı notla birlikte saklanır ve döner: `factory-drill-fixture:services/api/src/app/notes.py:49`
 - Listeleme davranışı `openspec/specs/notes/spec.md` içinde AC-notes-003, AC-notes-004 ve AC-notes-013 ile tanımlı.
 
 ### Değişecekler ve eklenecekler
 
 - Değişir: boş olmayan `q` ile gelen `GET /notes` isteği artık bütün notları değil, yalnızca eşleşen notları döner.
-- Değişmez: `q` olmadan, boş ya da yalnızca boşluktan oluşan `q` ile gelen istek bütün notları döner.
+- Değişmez: `q` olmadan, boş ya da yalnızca boşluktan oluşan `q` ile gelen istek süresi dolmamış bütün notları döner.
+- Değişmez: 30 günlük saklama süresi; süresi dolan not arama sonucunda da yer almaz.
 - Eklenir: `notes` capability'sine arama gereksinimi ve senaryoları.
 
 ### Etkilenen mevcut acceptance example'ler

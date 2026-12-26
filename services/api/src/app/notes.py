@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import itertools
 import threading
+import time
+from collections.abc import Callable
 
 
 MAX_TEXT_LENGTH = 1000
+NOTE_TTL_SECONDS = 30 * 24 * 60 * 60
 COLORS = ("yellow", "blue", "green", "red")
 
 
@@ -22,8 +25,10 @@ class InvalidColor(ValueError):
 
 
 class NoteStore:
-    def __init__(self) -> None:
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self._clock = clock
         self._notes: dict[int, dict] = {}
+        self._created_at: dict[int, float] = {}
         self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
@@ -38,19 +43,34 @@ class NoteStore:
                 raise InvalidColor("Renk yellow, blue, green ya da red olmalı")
             color = color.lower()
         with self._lock:
+            self._purge_expired()
             note = {"id": next(self._ids), "text": text}
             if color is not None:
                 note["color"] = color
             self._notes[note["id"]] = note
+            self._created_at[note["id"]] = self._clock()
         return note
 
     def get(self, note_id: int) -> dict | None:
-        return self._notes.get(note_id)
+        with self._lock:
+            self._purge_expired()
+            return self._notes.get(note_id)
 
     def list_all(self) -> list[dict]:
         with self._lock:
+            self._purge_expired()
             return list(self._notes.values())
 
     def delete(self, note_id: int) -> bool:
         with self._lock:
+            self._purge_expired()
+            self._created_at.pop(note_id, None)
             return self._notes.pop(note_id, None) is not None
+
+    def _purge_expired(self) -> None:
+        """Süresi dolan notları kalıcı olarak siler. Kilit altında çağrılır."""
+        now = self._clock()
+        expired = [note_id for note_id, created in self._created_at.items() if now - created >= NOTE_TTL_SECONDS]
+        for note_id in expired:
+            del self._notes[note_id]
+            del self._created_at[note_id]
