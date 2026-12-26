@@ -1,0 +1,81 @@
+## ADDED Requirements
+
+### Requirement: Ünvanla selamlama
+Sistem, ad verilmişse ve `title` query parametresi tanınan bir değerse, mesajda adın önüne ünvanı ve bir boşluk koymalıdır (SHALL): `dr` → `Dr.`, `av` → `Av.`, `prof` → `Prof. Dr.`, `doc` → `Doç. Dr.`. Değer büyük/küçük harf ayrımı olmadan eşleşmelidir (SHALL). Tanınmayan değer yok sayılmalıdır (SHALL).
+
+#### Scenario: AC-greeting-008 Doktor ünvanıyla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=dr` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Dr. Ada!"}` olur
+
+#### Scenario: AC-greeting-009 Avukat ünvanıyla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=av` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Av. Ada!"}` olur
+
+#### Scenario: AC-greeting-010 Profesör ünvanıyla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=prof` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Prof. Dr. Ada!"}` olur
+
+#### Scenario: AC-greeting-011 Doçent ünvanıyla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=doc` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Doç. Dr. Ada!"}` olur
+
+#### Scenario: AC-greeting-012 Büyük harfle yazılmış ünvan değeri
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=DR` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Dr. Ada!"}` olur
+
+#### Scenario: AC-greeting-013 Tanınmayan ünvan değeri
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=kaptan` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
+
+#### Scenario: AC-greeting-014 Ad olmadan ünvan
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?title=dr` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
+
+#### Scenario: AC-greeting-015 Ünvan ad uzunluğu sınırına sayılmaz
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `name` değeri 80 adet `ş` harfi (URL encode edilmiş) ve `title=dr` olan `GET /greeting` isteği gönderir
+- **THEN** cevabın status'ü 200 olur
+- **AND** `message` alanı `Merhaba, Dr. ` + 80 adet `ş` + `!` olur
+
+## MODIFIED Requirements
+
+### Requirement: Adla selamlama
+Sistem, `GET /greeting` isteğine `name` query parametresindeki adı içeren bir selamlama mesajıyla cevap vermelidir (SHALL). Ad verilmemişse, boşsa ya da yalnızca boşluktan oluşuyorsa mesajda `ziyaretçi` kullanılmalıdır (SHALL). Adın önüne ünvan yalnızca "Ünvanla selamlama" gereksinimine göre eklenmelidir (SHALL).
+
+#### Scenario: AC-greeting-001 Adla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
+
+#### Scenario: AC-greeting-002 Ad verilmeden selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
+
+#### Scenario: AC-greeting-003 Boş ad
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
+
+#### Scenario: AC-greeting-004 Yalnızca boşluktan oluşan ad
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=%20%20` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, ziyaretçi!"}` olur
