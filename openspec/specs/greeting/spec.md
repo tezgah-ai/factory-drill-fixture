@@ -55,7 +55,7 @@ Sistem, URL decode edildikten sonra en fazla 80 karakter (Unicode code point) ol
 - **AND** cevap gövdesinde boş olmayan bir `error` alanı bulunur
 
 ### Requirement: Ünvanla selamlama
-Sistem, ad verilmişse ve `title` query parametresi tanınan bir değerse, mesajda adın önüne ünvanı ve bir boşluk koymalıdır (SHALL): `dr` → `Dr.`, `av` → `Av.`, `prof` → `Prof. Dr.`, `doc` → `Doç. Dr.`. Değer büyük/küçük harf ayrımı olmadan eşleşmelidir (SHALL). Tanınmayan değer yok sayılmalıdır (SHALL).
+Sistem, ad verilmişse ve `title` query parametresi tanınan bir değerse, mesajda adın önüne ünvanı ve bir boşluk koymalıdır (SHALL): `dr` → `Dr.`, `av` → `Av.`, `prof` → `Prof. Dr.`, `doc` → `Doç. Dr.`, `muh` → `Müh.`. Değer büyük/küçük harf ayrımı olmadan eşleşmelidir (SHALL). Tanınmayan değer yok sayılmalıdır (SHALL).
 
 #### Scenario: AC-greeting-008 Doktor ünvanıyla selamlama
 - **GIVEN** API çalışıyor
@@ -104,6 +104,18 @@ Sistem, ad verilmişse ve `title` query parametresi tanınan bir değerse, mesaj
 - **WHEN** istemci `name` değeri 80 adet `ş` harfi (URL encode edilmiş) ve `title=dr` olan `GET /greeting` isteği gönderir
 - **THEN** cevabın status'ü 200 olur
 - **AND** `message` alanı `Merhaba, Dr. ` + 80 adet `ş` + `!` olur
+
+#### Scenario: AC-greeting-025 Mühendis ünvanıyla selamlama
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=muh` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Müh. Ada!"}` olur
+
+#### Scenario: AC-greeting-026 Türkçe harfle yazılmış mühendis değeri tanınmaz
+- **GIVEN** API çalışıyor
+- **WHEN** istemci `GET /greeting?name=Ada&title=m%C3%BCh` çağırır
+- **THEN** cevabın status'ü 200 olur
+- **AND** cevap gövdesi `{"message": "Merhaba, Ada!"}` olur
 
 ### Requirement: İngilizce selamlama
 Sistem, `lang` query parametresi büyük/küçük harf ayrımı olmadan `en` ise mesajı İngilizce vermelidir (SHALL): `Hello, <ad>!`, `ziyaretçi` kullanılacak durumlarda `Hello, visitor!`. Ünvan ve ad uzunluğu sınırı Türkçe mesajdaki kurallarla aynen uygulanmalıdır (SHALL). `lang` yoksa ya da başka bir değerse mesaj Türkçe olmalıdır (SHALL).
