@@ -79,6 +79,22 @@ def delete_all_notes(match, body, query):
     return 204, None
 
 
+def share_note(match, body, query):
+    shared = STORE.share(int(match.group(1)))
+    if shared is None:
+        return 404, {"error": "Not bulunamadı"}
+    token, is_new = shared
+    return 201 if is_new else 200, {"path": f"/shared/{token}"}
+
+
+def get_shared_note(match, body, query):
+    note = STORE.get_shared(match.group(1))
+    if note is None:
+        return 404, {"error": "Not bulunamadı"}
+    # Linki alan kişi yalnızca metni ve rengi görür.
+    return 200, {key: note[key] for key in ("text", "color") if key in note}
+
+
 def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
@@ -103,6 +119,8 @@ ROUTES = [
     ("PATCH", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
     ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
+    ("POST", re.compile(r"^/notes/(\d+)/share$"), share_note),
+    ("GET", re.compile(r"^/shared/([^/]+)$"), get_shared_note),
 ]
 
 

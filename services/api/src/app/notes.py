@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import itertools
+import secrets
 import threading
 import time
 from collections.abc import Callable
@@ -46,6 +47,9 @@ class NoteStore:
         self._clock = clock
         self._notes: dict[int, dict] = {}
         self._created_at: dict[int, float] = {}
+        # Paylaşım anahtarları not sözlüğünün dışında tutulur; not cevaplarında görünmez.
+        self._tokens: dict[int, str] = {}
+        self._shared_ids: dict[str, int] = {}
         self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
@@ -96,6 +100,7 @@ class NoteStore:
         with self._lock:
             self._purge_expired()
             self._created_at.pop(note_id, None)
+            self._drop_token(note_id)
             return self._notes.pop(note_id, None) is not None
 
     def delete_all(self) -> None:
@@ -103,6 +108,35 @@ class NoteStore:
         with self._lock:
             self._notes.clear()
             self._created_at.clear()
+            self._tokens.clear()
+            self._shared_ids.clear()
+
+    def share(self, note_id: int) -> tuple[str, bool] | None:
+        """(paylaşım anahtarı, yeni mi oluşturuldu) verir; not yoksa None döner."""
+        with self._lock:
+            self._purge_expired()
+            if note_id not in self._notes:
+                return None
+            token = self._tokens.get(note_id)
+            if token is not None:
+                return token, False
+            token = secrets.token_urlsafe(32)
+            self._tokens[note_id] = token
+            self._shared_ids[token] = note_id
+        return token, True
+
+    def get_shared(self, token: str) -> dict | None:
+        """Paylaşım anahtarının notunu verir; anahtar geçersizse None döner."""
+        with self._lock:
+            self._purge_expired()
+            note_id = self._shared_ids.get(token)
+            return None if note_id is None else self._notes[note_id]
+
+    def _drop_token(self, note_id: int) -> None:
+        """Notun paylaşım anahtarı varsa siler. Kilit altında çağrılır."""
+        token = self._tokens.pop(note_id, None)
+        if token is not None:
+            del self._shared_ids[token]
 
     def _purge_expired(self) -> None:
         """Süresi dolan notları kalıcı olarak siler. Kilit altında çağrılır."""
@@ -111,3 +145,4 @@ class NoteStore:
         for note_id in expired:
             del self._notes[note_id]
             del self._created_at[note_id]
+            self._drop_token(note_id)
