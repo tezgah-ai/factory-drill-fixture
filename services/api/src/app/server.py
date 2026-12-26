@@ -33,11 +33,17 @@ def get_note(match, body, query):
     return (200, note) if note else (404, {"error": "Not bulunamadı"})
 
 
+TITLES = {"dr": "Dr.", "av": "Av.", "prof": "Prof. Dr.", "doc": "Doç. Dr."}
+
+
 def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
         return 400, {"error": "Ad en fazla 80 karakter olabilir"}
-    return 200, {"message": f"Merhaba, {name if name.strip() else 'ziyaretçi'}!"}
+    if not name.strip():
+        return 200, {"message": "Merhaba, ziyaretçi!"}
+    title = TITLES.get(query.get("title", "").lower())
+    return 200, {"message": f"Merhaba, {f'{title} ' if title else ''}{name}!"}
 
 
 ROUTES = [
