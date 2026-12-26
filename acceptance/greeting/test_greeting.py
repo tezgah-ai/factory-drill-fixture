@@ -170,3 +170,19 @@ def test_AC_greeting_024_title_without_name_in_english(api, record_property):
     status, body = api.get("/greeting?title=dr&lang=en")
     assert status == 200  # AC-greeting-024/1
     assert body == {"message": "Hello, visitor!"}  # AC-greeting-024/2
+
+
+def test_AC_greeting_025_engineer_title(api, record_property):
+    record_property("wi", "AC-greeting-025")
+    status, body = api.get("/greeting?name=Ada&title=muh")
+    assert status == 200  # AC-greeting-025/1
+    assert body == {"message": "Merhaba, Müh. Ada!"}  # AC-greeting-025/2
+
+
+def test_AC_greeting_026_engineer_value_with_turkish_letter_not_recognized(api, record_property):
+    record_property("wi", "AC-greeting-026")
+    # Kontrol: `muh` tanınmadan `müh` değerinin yok sayılması bir şey kanıtlamaz.
+    assert api.get("/greeting?name=Ada&title=muh") == (200, {"message": "Merhaba, Müh. Ada!"})
+    status, body = api.get("/greeting?name=Ada&title=m%C3%BCh")
+    assert status == 200  # AC-greeting-026/1
+    assert body == {"message": "Merhaba, Ada!"}  # AC-greeting-026/2
