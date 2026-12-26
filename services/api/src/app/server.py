@@ -46,6 +46,16 @@ def delete_note(match, body, query):
     return 404, {"error": "Not bulunamadı"}
 
 
+def capitalize_name(name: str, english: bool) -> str:
+    """Adın boşluk olmayan ilk karakterini büyütür; geri kalanına dokunmaz."""
+    index = len(name) - len(name.lstrip())
+    first = name[index]
+    upper = "İ" if first == "i" and not english else first.upper()
+    if len(upper) != 1:  # örnek: ß → SS; tek karakterlik büyük harfi yok
+        return name
+    return name[:index] + upper + name[index + 1:]
+
+
 def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
@@ -54,7 +64,7 @@ def greeting(match, body, query):
     salutation = "Hello" if english else "Merhaba"
     if not name.strip():
         return 200, {"message": f"{salutation}, {'visitor' if english else 'ziyaretçi'}!"}
-    return 200, {"message": f"{salutation}, {name}!"}
+    return 200, {"message": f"{salutation}, {capitalize_name(name, english)}!"}
 
 
 ROUTES = [
