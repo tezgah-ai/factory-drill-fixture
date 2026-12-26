@@ -1,7 +1,7 @@
 """Fixture API'si: yalnızca standart kütüphane.
 
 Yeni endpoint eklemek için ROUTES listesine (method, regex, handler) eklenir.
-Handler imzası: handler(match, body: dict | None, query: dict) -> (status, dict | None)
+Handler imzası: handler(match, body: dict | None, query: Query) -> (status, dict | None)
 """
 from __future__ import annotations
 
@@ -15,6 +15,14 @@ from urllib.parse import parse_qs, urlparse
 from .notes import EmptyNote, InvalidColor, NoteStore, NoteTooLong
 
 STORE = NoteStore()
+
+
+class Query(dict):
+    """Sorgu parametreleri (değeri boş olanlar hariç); `raw` ham sorgu metnidir."""
+
+    def __init__(self, raw: str) -> None:
+        super().__init__({k: v[0] for k, v in parse_qs(raw).items()})
+        self.raw = raw
 
 
 def health(match, body, query):
@@ -46,6 +54,14 @@ def delete_note(match, body, query):
     return 404, {"error": "Not bulunamadı"}
 
 
+def delete_all_notes(match, body, query):
+    # `?q=` gibi değeri boş parametreler sözlükte yer almaz; ham metne bakılır.
+    if query.raw:
+        return 400, {"error": "Toplu silme sorgu parametresi kabul etmez"}
+    STORE.delete_all()
+    return 204, None
+
+
 def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
@@ -64,6 +80,7 @@ ROUTES = [
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("GET", re.compile(r"^/notes$"), list_notes),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
+    ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
 ]
 
 
@@ -80,7 +97,7 @@ class Handler(BaseHTTPRequestHandler):
         for m, pattern, handler in ROUTES:
             match = pattern.match(url.path)
             if match and m == method:
-                status, payload = handler(match, body, {k: v[0] for k, v in parse_qs(url.query).items()})
+                status, payload = handler(match, body, Query(url.query))
                 return self._send(status, payload)
         self._send(404, {"error": "Bulunamadı"})
 

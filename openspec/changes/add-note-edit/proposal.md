@@ -18,6 +18,7 @@ Not oluşturan ve yazdığı notu sonradan düzeltmek isteyen API kullanıcısı
 - Düzenleme geçmişi, eski metne dönme ve "düzenlendi" zamanı.
 - Düzenlemeyle notun 30 günlük süresini uzatmak.
 - Aynı notu aynı anda düzenleyenler için çakışma uyarısı.
+- Birden çok notu tek istekle düzenlemek.
 
 ## Kısıtlar
 
@@ -35,11 +36,12 @@ Yok
 
 ### Mevcut durum
 
-- Notlar için yalnızca oluşturma, tek not okuma, listeleme ve silme route'ları var: `factory-drill-fixture:services/api/src/app/server.py:63`
-- HTTP handler'da yalnızca `GET`, `POST` ve `DELETE` metodları tanımlı; `PATCH` isteği bugün `501` hata cevabı alır: `factory-drill-fixture:services/api/src/app/server.py:98`
-- Ayrıştırılamayan gövde route'tan önce `400` `Geçersiz JSON` cevabı alır: `factory-drill-fixture:services/api/src/app/server.py:76`
+- Notlar için oluşturma, tek not okuma, listeleme, tek not silme ve toplu silme route'ları var; düzenleme route'u yok: `factory-drill-fixture:services/api/src/app/server.py:79`
+- HTTP handler'da yalnızca `GET`, `POST` ve `DELETE` metodları tanımlı; `PATCH` isteği bugün `501` hata cevabı alır: `factory-drill-fixture:services/api/src/app/server.py:115`
+- Ayrıştırılamayan gövde route'tan önce `400` `Geçersiz JSON` cevabı alır: `factory-drill-fixture:services/api/src/app/server.py:96`
 - Metin kırpma, boş metin ve 1000 karakter kuralları not oluşturmanın içinde: `factory-drill-fixture:services/api/src/app/notes.py:43`
-- 30 günlük süre notun oluşturulma zamanından sayılır: `factory-drill-fixture:services/api/src/app/notes.py:85`
+- 30 günlük süre notun oluşturulma zamanından sayılır: `factory-drill-fixture:services/api/src/app/notes.py:91`
+- Toplu silme bütün notları depo kilidi altında siler: `factory-drill-fixture:services/api/src/app/notes.py:82`
 
 ### Değişecekler ve eklenecekler
 

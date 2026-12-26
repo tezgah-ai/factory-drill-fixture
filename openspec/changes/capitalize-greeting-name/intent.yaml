@@ -1,0 +1,11 @@
+schema: factory/intent@1
+work_item: WI-01MATAJBDP6A9RXN9PEEGBXQFB
+issue: 228
+change_id: capitalize-greeting-name
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-greeting-005, kind: modified}
+nondeterministic: []
+open_questions: []

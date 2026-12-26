@@ -79,6 +79,12 @@ class NoteStore:
             self._created_at.pop(note_id, None)
             return self._notes.pop(note_id, None) is not None
 
+    def delete_all(self) -> None:
+        """Bütün notları kalıcı olarak siler. Kimlik sayacı sıfırlanmaz."""
+        with self._lock:
+            self._notes.clear()
+            self._created_at.clear()
+
     def _purge_expired(self) -> None:
         """Süresi dolan notları kalıcı olarak siler. Kilit altında çağrılır."""
         now = self._clock()
