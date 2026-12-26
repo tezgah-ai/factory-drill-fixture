@@ -1,0 +1,15 @@
+schema: factory/intent@1
+work_item: WI-01MAT0B0VB4J17F3TYJ0GBZ9CV
+issue: 168
+change_id: update-greeting-defaults
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-greeting-002, kind: modified}
+  - {scenario: AC-greeting-003, kind: modified}
+  - {scenario: AC-greeting-004, kind: modified}
+  - {scenario: AC-greeting-005, kind: modified}
+  - {scenario: AC-greeting-006, kind: modified}
+nondeterministic: []
+open_questions: []
