@@ -1,0 +1,18 @@
+schema: factory/intent@1
+work_item: WI-01MATC5R00Z5F1CFT6JTHKX5R3
+issue: 244
+change_id: update-greeting-salutation
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-greeting-001, kind: modified}
+  - {scenario: AC-greeting-002, kind: modified}
+  - {scenario: AC-greeting-003, kind: modified}
+  - {scenario: AC-greeting-004, kind: modified}
+  - {scenario: AC-greeting-005, kind: modified}
+  - {scenario: AC-greeting-020, kind: modified}
+  - {scenario: AC-greeting-021, kind: modified}
+  - {scenario: AC-greeting-027, kind: modified}
+nondeterministic: []
+open_questions: []
