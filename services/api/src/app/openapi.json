@@ -16,9 +16,6 @@
                   "properties": {
                     "message": {
                       "type": "string"
-                    },
-                    "name": {
-                      "type": "string"
                     }
                   }
                 }
