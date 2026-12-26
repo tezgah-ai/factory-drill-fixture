@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT14JK65163EW7BDTWZF64G
+issue: 173
+change_id: add-greeting-title
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
