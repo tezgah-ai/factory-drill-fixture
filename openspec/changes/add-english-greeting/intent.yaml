@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT23K9KNMB2YA17B2VHF1RM
+issue: 180
+change_id: add-english-greeting
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
