@@ -55,6 +55,16 @@ def list_notes(match, body, query):
     return 200, {"notes": notes, "count": len(notes)}
 
 
+def update_note(match, body, query):
+    # Nesne olmayan gövdede `text` alanı yoktur; boş metin hatası döner.
+    text = body.get("text") if isinstance(body, dict) else None
+    try:
+        note = STORE.update_text(int(match.group(1)), text)
+    except (EmptyNote, NoteTooLong) as e:
+        return 400, {"error": str(e)}
+    return (200, note) if note else (404, {"error": "Not bulunamadı"})
+
+
 def delete_note(match, body, query):
     if STORE.delete(int(match.group(1))):
         return 204, None
@@ -90,6 +100,7 @@ ROUTES = [
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("GET", re.compile(r"^/notes$"), list_notes),
+    ("PATCH", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
     ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
 ]
@@ -128,6 +139,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):  # noqa: N802
         self._dispatch("POST")
+
+    def do_PATCH(self):  # noqa: N802
+        self._dispatch("PATCH")
 
     def do_DELETE(self):  # noqa: N802
         self._dispatch("DELETE")
