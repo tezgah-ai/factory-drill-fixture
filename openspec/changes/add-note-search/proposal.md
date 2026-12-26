@@ -17,6 +17,7 @@ Not oluşturup sonra aradığı notu içindeki bir kelime ya da ifadeyle bulmak 
 - Türkçe karakter toleransı (`s` ile `ş`, `o` ile `ö` eşleşmesi); yalnızca `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
 - Birden çok kelimeyi ayrı ayrı arama, joker karakter ve regex.
 - Alaka düzeyine göre sıralama, sayfalama ve eşleşen kısmı vurgulama.
+- Renge göre arama ya da filtreleme.
 
 ## Kısıtlar
 
@@ -34,11 +35,12 @@ Yok
 
 ### Mevcut durum
 
-- `GET /notes` sorgu parametrelerine bakmadan bütün notları döner; bugün `GET /notes?q=süt` isteği de `200` ile bütün notları verir: `factory-drill-fixture:services/api/src/app/server.py:36`
-- Sorgu parametreleri handler'lara zaten iletiliyor: `factory-drill-fixture:services/api/src/app/server.py:84`
-- Notlar bellekte tutulur ve oluşturulma sırasıyla listelenir: `factory-drill-fixture:services/api/src/app/notes.py:39`
-- Not metni baştaki ve sondaki boşluklar atılarak saklanır: `factory-drill-fixture:services/api/src/app/notes.py:28`
-- Listeleme davranışı `openspec/specs/notes/spec.md` içinde AC-notes-003 ve AC-notes-004 ile tanımlı.
+- `GET /notes` sorgu parametrelerine bakmadan bütün notları döner; bugün `GET /notes?q=süt` isteği de `200` ile bütün notları verir: `factory-drill-fixture:services/api/src/app/server.py:38`
+- Sorgu parametreleri handler'lara zaten iletiliyor: `factory-drill-fixture:services/api/src/app/server.py:85`
+- Notlar bellekte tutulur ve oluşturulma sırasıyla listelenir: `factory-drill-fixture:services/api/src/app/notes.py:52`
+- Not metni baştaki ve sondaki boşluklar atılarak saklanır: `factory-drill-fixture:services/api/src/app/notes.py:33`
+- Renkli notta `color` alanı notla birlikte saklanır ve döner: `factory-drill-fixture:services/api/src/app/notes.py:43`
+- Listeleme davranışı `openspec/specs/notes/spec.md` içinde AC-notes-003, AC-notes-004 ve AC-notes-013 ile tanımlı.
 
 ### Değişecekler ve eklenecekler
 
