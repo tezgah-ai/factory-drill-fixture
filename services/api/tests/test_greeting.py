@@ -1,12 +1,32 @@
 import json
 import threading
+import time
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
 from urllib.parse import quote
 
 import pytest
 
+from app import server as server_module
 from app.server import Handler
+
+
+@pytest.fixture(autouse=True)
+def set_istanbul_time(monkeypatch):
+    """Şimdiki zamanı sabitler; varsayılan İstanbul saatiyle 15:00'tir.
+
+    Sözleşme: `app.server.utc_now()` parametre almaz, timezone-aware UTC `datetime` döner
+    ve handler şimdiki zamanı her istekte bu addan okur.
+    """
+
+    def set_time(hour, minute=0):
+        istanbul = datetime(2026, 1, 15, hour, minute, tzinfo=timezone(timedelta(hours=3)))
+        now = istanbul.astimezone(timezone.utc)
+        monkeypatch.setattr(server_module, "utc_now", lambda: now, raising=False)
+
+    set_time(15)
+    return set_time
 
 
 @pytest.fixture
@@ -129,3 +149,60 @@ def test_greeting_route_is_served_alongside_health(get, record_property):
     record_property("wi", "add-greeting#1.3")
     assert get("/health")[0] == 200
     assert get("/greeting")[0] == 200
+
+
+@pytest.mark.parametrize("server_tz", ["UTC0", "XXX+08", "XXX-12"])
+def test_greeting_uses_istanbul_time_regardless_of_server_timezone(
+    get, record_property, set_istanbul_time, monkeypatch, server_tz
+):
+    record_property("wi", "add-morning-greeting#1.1")
+    set_istanbul_time(8)
+    try:
+        with monkeypatch.context() as patch:
+            patch.setenv("TZ", server_tz)
+            time.tzset()
+            assert get("/greeting?name=Ada") == (200, {"message": "Günaydın, Ada!"})
+    finally:
+        time.tzset()
+
+
+def test_greeting_reads_current_time_on_each_request(get, record_property, set_istanbul_time):
+    record_property("wi", "add-morning-greeting#1.2")
+    set_istanbul_time(9)
+    assert get("/greeting?name=Ada") == (200, {"message": "Günaydın, Ada!"})
+    set_istanbul_time(14)
+    assert get("/greeting?name=Ada") == (200, {"message": "Merhaba, Ada!"})
+
+
+@pytest.mark.parametrize("hour, minute", [(0, 0), (13, 0), (18, 0), (23, 59)])
+def test_greeting_says_merhaba_outside_morning(get, record_property, set_istanbul_time, hour, minute):
+    record_property("wi", "add-morning-greeting#1.3")
+    set_istanbul_time(hour, minute)
+    assert get("/greeting?name=Ada") == (200, {"message": "Merhaba, Ada!"})
+
+
+@pytest.mark.parametrize(
+    "hour, minute, salutation",
+    [(4, 59, "Merhaba"), (5, 0, "Günaydın"), (11, 59, "Günaydın"), (12, 0, "Merhaba")],
+)
+def test_greeting_morning_boundaries(get, record_property, set_istanbul_time, hour, minute, salutation):
+    record_property("wi", "add-morning-greeting#1.4")
+    set_istanbul_time(hour, minute)
+    assert get("/greeting?name=Ada") == (200, {"message": f"{salutation}, Ada!"})
+
+
+@pytest.mark.parametrize(
+    "query, message",
+    [
+        ("", "Günaydın, ziyaretçi!"),
+        ("?name=", "Günaydın, ziyaretçi!"),
+        ("?name=%20%20", "Günaydın, ziyaretçi!"),
+        ("?name=Ada&lang=en", "Hello, Ada!"),
+    ],
+)
+def test_greeting_in_the_morning_without_name_and_in_english(
+    get, record_property, set_istanbul_time, query, message
+):
+    record_property("wi", "add-morning-greeting#1.5")
+    set_istanbul_time(8)
+    assert get(f"/greeting{query}") == (200, {"message": message})
