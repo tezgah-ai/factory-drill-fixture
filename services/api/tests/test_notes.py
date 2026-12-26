@@ -1,4 +1,5 @@
 import json
+import re
 import socket
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -743,3 +744,188 @@ def test_patch_of_expired_note_returns_404(clock, monkeypatch, request_json, rec
     _, note = request_json("POST", "/notes", {"text": "a"})
     clock.now += 30 * DAY
     assert request_json("PATCH", f"/notes/{note['id']}", {"text": "b"}) == NOT_FOUND
+
+
+def _share(store, note_id):
+    """-> (anahtar, yeni mi) ya da not yoksa None. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "share"):
+        pytest.fail("NoteStore henüz `share` metodunu sunmuyor")
+    return store.share(note_id)
+
+
+def _get_shared(store, token):
+    """Anahtarın notu ya da None. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "get_shared"):
+        pytest.fail("NoteStore henüz `get_shared` metodunu sunmuyor")
+    return store.get_shared(token)
+
+
+def test_share_token_is_unguessable_and_unique(record_property):
+    record_property("wi", "add-note-share-link#1.1")
+    store = NoteStore()
+    notes = [store.create("süt al") for _ in range(20)]
+    tokens = [_share(store, note["id"])[0] for note in notes]
+    # secrets.token_urlsafe(32) 43 URL güvenli karakter verir.
+    assert all(re.fullmatch(r"[A-Za-z0-9_-]{43,}", token) for token in tokens)
+    assert len(set(tokens)) == len(tokens)
+
+
+def test_share_does_not_change_the_note_dict(record_property):
+    record_property("wi", "add-note-share-link#1.1")
+    store = NoteStore()
+    created = store.create("süt al", color="blue")
+    original = dict(created)
+    _share(store, created["id"])
+    assert created == original
+
+
+def test_share_returns_the_same_token_and_reads_the_note(record_property):
+    record_property("wi", "add-note-share-link#1.2")
+    store = NoteStore()
+    note_id = store.create("süt al", color="blue")["id"]
+    token, is_new = _share(store, note_id)
+    assert is_new is True
+    assert _share(store, note_id) == (token, False)
+    shared = _get_shared(store, token)
+    assert (shared["text"], shared.get("color")) == ("süt al", "blue")
+    assert _get_shared(store, "a" * 43) is None
+    assert _share(store, note_id + 1) is None
+
+
+def test_share_of_expired_note_returns_none(clock, record_property):
+    record_property("wi", "add-note-share-link#1.2")
+    store = _clocked_store(clock)
+    created_at = clock.now
+    note_id = store.create("a")["id"]
+    clock.now += 30 * DAY
+    # Paylaşım, süresi dolan nota dokunan ilk işlemdir.
+    assert _share(store, note_id) is None
+    clock.now = created_at
+    assert store.get(note_id) is None
+
+
+def test_concurrent_shares_create_a_single_token(record_property):
+    record_property("wi", "add-note-share-link#1.2")
+    store = NoteStore()
+    workers = 8
+    for _ in range(50):
+        note_id = store.create("a")["id"]
+        barrier = threading.Barrier(workers)
+
+        def share(_):
+            barrier.wait(timeout=10)
+            return _share(store, note_id)
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(share, range(workers)))
+        assert len({token for token, _ in results}) == 1
+        assert [is_new for _, is_new in results].count(True) == 1
+
+
+def test_share_concurrent_with_delete_leaves_no_working_token(record_property):
+    record_property("wi", "add-note-share-link#1.2")
+    store = NoteStore()
+    for _ in range(20):
+        ids = [store.create("a")["id"] for _ in range(100)]
+        barrier = threading.Barrier(2)
+
+        def share():
+            barrier.wait(timeout=10)
+            return [_share(store, note_id) for note_id in ids]
+
+        def delete():
+            barrier.wait(timeout=10)
+            for note_id in ids:
+                store.delete(note_id)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            shared = pool.submit(share)
+            deleted = pool.submit(delete)
+            results = shared.result()
+            deleted.result()
+        assert [_get_shared(store, result[0]) for result in results if result] == [None] * sum(map(bool, results))
+        assert [_share(store, note_id) for note_id in ids] == [None] * len(ids)
+
+
+@pytest.mark.parametrize(
+    "remove",
+    [
+        lambda store, note_id: store.delete(note_id),
+        lambda store, note_id: store.delete_all(),
+    ],
+    ids=["delete", "delete_all"],
+)
+def test_removing_a_note_removes_its_token(remove, record_property):
+    record_property("wi", "add-note-share-link#1.3")
+    store = NoteStore()
+    note_id = store.create("a")["id"]
+    token, _ = _share(store, note_id)
+    remove(store, note_id)
+    assert _get_shared(store, token) is None
+    new_id = store.create("b")["id"]
+    assert _get_shared(store, token) is None
+    assert _share(store, new_id)[0] != token
+
+
+def test_expiry_removes_the_token(clock, record_property):
+    record_property("wi", "add-note-share-link#1.3")
+    store = _clocked_store(clock)
+    created_at = clock.now
+    token, _ = _share(store, store.create("a")["id"])
+    clock.now += 30 * DAY
+    assert _get_shared(store, token) is None
+    # Saat geri alınsa da anahtar geri gelmez.
+    clock.now = created_at
+    assert _get_shared(store, token) is None
+
+
+def test_post_share_route(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-share-link#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}/share"
+    status, first = request_json("POST", path)
+    assert status == 201
+    assert re.fullmatch(r"/shared/[A-Za-z0-9_-]{43,}", first["path"])
+    assert request_json("POST", path) == (200, first)
+    assert request_json("POST", f"/notes/{note['id'] + 1}/share") == NOT_FOUND
+
+
+@pytest.mark.parametrize("color", [None, "red"])
+def test_get_shared_route_returns_only_text_and_color(color, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-share-link#1.5")
+    _serve_clocked_store(clock, monkeypatch)
+    expected = {"text": "süt al"} if color is None else {"text": "süt al", "color": color}
+    _, note = request_json("POST", "/notes", expected)
+    status, share = request_json("POST", f"/notes/{note['id']}/share")
+    assert status == 201
+    assert request_json("GET", share["path"]) == (200, expected)
+
+
+def test_get_shared_route_with_unknown_token_returns_404(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-share-link#1.5")
+    _serve_clocked_store(clock, monkeypatch)
+    assert request_json("GET", "/shared/" + "a" * 43) == NOT_FOUND
+
+
+def test_shared_link_expires_with_the_note(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-share-link#1.6")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    clock.now += 29 * DAY
+    status, share = request_json("POST", f"/notes/{note['id']}/share")
+    assert status == 201
+    assert request_json("GET", share["path"]) == (200, {"text": "a"})
+    clock.now += DAY
+    assert request_json("GET", share["path"]) == NOT_FOUND
+    assert request_json("GET", f"/notes/{note['id']}") == NOT_FOUND
+
+
+def test_sharing_adds_no_field_to_get_and_list(record_property):
+    record_property("wi", "add-note-share-link#1.7")
+    store = NoteStore()
+    note_id = store.create("süt al", color="blue")["id"]
+    _share(store, note_id)
+    expected = {"id": note_id, "text": "süt al", "color": "blue"}
+    assert store.get(note_id) == expected
+    assert store.list_all() == [expected]
