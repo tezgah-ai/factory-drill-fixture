@@ -4,6 +4,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
+from urllib.parse import urlencode
 
 import pytest
 
@@ -343,3 +344,84 @@ def test_reading_does_not_extend_lifetime(clock, monkeypatch, request_json, reco
     assert request_json("GET", path) == (200, note)
     clock.now += DAY
     assert request_json("GET", path) == NOT_FOUND
+
+
+def _search(store, query):
+    """Depoda arama. Arama yokken test error değil failure verir."""
+    if not hasattr(store, "search"):
+        pytest.fail("NoteStore henüz `search` metodunu sunmuyor")
+    return store.search(query)
+
+
+def test_search_returns_matching_notes_in_creation_order(record_property):
+    record_property("wi", "add-note-search#1.1")
+    store = NoteStore()
+    first = store.create("süt al", color="blue")
+    store.create("fatura öde")
+    second = store.create("yarın süt iade et")
+    assert _search(store, "süt") == [first, second]
+    assert _search(store, " \t süt \n ") == [first, second]
+    assert _search(store, "ekmek") == []
+    assert _search(store, "blue") == []
+
+
+@pytest.mark.parametrize(
+    "text, query",
+    [
+        ("Şeker Al", "şEKER"),
+        ("İZMİR", "izmir"),
+        ("izmir", "İZMİR"),
+        ("ILIK SU", "ılık"),
+        ("ılık su", "ILIK"),
+        ("API notu", "api"),
+        ("kapı", "KAPİ"),
+        ("Straße", "STRASSE"),
+    ],
+)
+def test_search_ignores_case_and_i_variants(text, query, record_property):
+    record_property("wi", "add-note-search#1.1")
+    store = NoteStore()
+    note = store.create(text)
+    assert _search(store, query) == [note]
+    assert note["text"] == text
+
+
+def test_search_treats_query_as_plain_text(record_property):
+    record_property("wi", "add-note-search#1.1")
+    store = NoteStore()
+    literal = store.create("a.b (c*")
+    store.create("axb c")
+    assert _search(store, "a.b") == [literal]
+    assert _search(store, "(c*") == [literal]
+
+
+def test_get_notes_with_query_returns_matching_notes(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-search#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    _, match = request_json("POST", "/notes", {"text": "süt al"})
+    request_json("POST", "/notes", {"text": "fatura"})
+    assert request_json("GET", "/notes?" + urlencode({"q": " SÜT "})) == (200, {"notes": [match]})
+    assert request_json("GET", "/notes?q=ekmek") == (200, {"notes": []})
+
+
+@pytest.mark.parametrize("path", ["/notes", "/notes?q=", "/notes?q=+++", "/notes?q=%20%09"])
+def test_get_notes_without_query_returns_all_notes(path, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-search#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    _, first = request_json("POST", "/notes", {"text": "süt al"})
+    _, second = request_json("POST", "/notes", {"text": "fatura"})
+    assert request_json("GET", path) == (200, {"notes": [first, second]})
+
+
+def test_search_omits_expired_matching_note(clock, record_property):
+    record_property("wi", "add-note-search#1.3")
+    clocked_store = _clocked_store(clock)
+    created_at = clock.now
+    clocked_store.create("süt eski")
+    clock.now += 10 * DAY
+    new = clocked_store.create("süt yeni")
+    clock.now += 20 * DAY
+    assert _search(clocked_store, "süt") == [new]
+    # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
+    clock.now = created_at
+    assert _search(clocked_store, "süt") == [new]

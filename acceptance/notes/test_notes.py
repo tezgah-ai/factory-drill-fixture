@@ -1,5 +1,6 @@
 """notes capability'sinin acceptance test'leri."""
 import uuid
+from urllib.parse import urlencode
 
 
 def test_AC_notes_001_create_and_read(api, record_property):
@@ -201,3 +202,114 @@ def test_AC_notes_019_non_string_or_blank_color_rejected(api, record_property):
     responses = [_post_colored_note(api, color) for color in (5, ["red"], "", "   ")]
     assert [status for status, _, _ in responses] == [400] * 4  # AC-notes-019/1
     assert [body.get("error") for _, body, _ in responses] == [COLOR_ERROR] * 4  # AC-notes-019/2
+
+
+def _create_exact_note(api, text, **fields):
+    """Metni senaryoda yazdığı gibi olan bir not oluşturur."""
+    status, created = api.post("/notes", {"text": text, **fields})
+    assert status == 201
+    return created
+
+
+def _delete_all_notes(api):
+    """Ortam paylaşıldığı için önceden var olan notlar API üzerinden silinir."""
+    _, existing = api.get("/notes")
+    for note in (existing or {}).get("notes", []):
+        api.delete(f"/notes/{note['id']}")
+
+
+def _search(api, q):
+    """-> (status, cevap gövdesi)"""
+    return api.get("/notes?" + urlencode({"q": q}))
+
+
+def _found_notes(api, q):
+    """-> {id: not}"""
+    status, body = _search(api, q)
+    assert status == 200
+    return {note["id"]: note for note in body["notes"]}
+
+
+def test_AC_notes_020_only_matching_notes_are_listed(api, record_property):
+    record_property("wi", "AC-notes-020")
+    first = _create_exact_note(api, "süt al")
+    other = _create_exact_note(api, "fatura öde")
+    second = _create_exact_note(api, "yarın süt iade et")
+    status, body = _search(api, "süt")
+    assert status == 200  # AC-notes-020/1
+    ids = [note["id"] for note in body["notes"]]
+    listed = {note["id"]: note["text"] for note in body["notes"]}
+    assert (listed.get(first["id"]), listed.get(second["id"])) == (first["text"], second["text"])  # AC-notes-020/2
+    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-020/3
+    assert other["id"] not in ids  # AC-notes-020/4
+
+
+def test_AC_notes_021_case_is_ignored(api, record_property):
+    record_property("wi", "AC-notes-021")
+    note = _create_exact_note(api, "Şeker Al")
+    found = _found_notes(api, "şEKER")
+    assert note["id"] in found  # AC-notes-021/1
+    assert found[note["id"]]["text"] == "Şeker Al"  # AC-notes-021/2
+
+
+def test_AC_notes_022_dotted_and_dotless_i_are_equal(api, record_property):
+    record_property("wi", "AC-notes-022")
+    city = _create_exact_note(api, "İZMİR")
+    water = _create_exact_note(api, "ILIK SU")
+    interface = _create_exact_note(api, "API notu")
+    by_izmir, by_ilik, by_api = [_found_notes(api, q) for q in ("izmir", "ılık", "api")]
+    assert city["id"] in by_izmir  # AC-notes-022/1
+    assert water["id"] in by_ilik  # AC-notes-022/2
+    assert interface["id"] in by_api  # AC-notes-022/3
+
+
+def test_AC_notes_023_no_matching_note(api, record_property):
+    record_property("wi", "AC-notes-023")
+    _delete_all_notes(api)
+    _create_exact_note(api, "süt al")
+    status, body = _search(api, "ekmek")
+    assert status == 200  # AC-notes-023/1
+    assert body["notes"] == []  # AC-notes-023/2
+
+
+def test_AC_notes_024_blank_query_lists_all_notes(api, record_property):
+    record_property("wi", "AC-notes-024")
+    first = _create_exact_note(api, "süt al")
+    second = _create_exact_note(api, "fatura")
+    status, body = _search(api, "   ")
+    assert status == 200  # AC-notes-024/1
+    assert {first["id"], second["id"]} <= {note["id"] for note in body["notes"]}  # AC-notes-024/2
+
+
+def test_AC_notes_025_query_is_stripped(api, record_property):
+    record_property("wi", "AC-notes-025")
+    note = _create_exact_note(api, "süt al")
+    found = _found_notes(api, "  süt  ")
+    assert note["id"] in found  # AC-notes-025/1
+
+
+def test_AC_notes_026_special_characters_are_plain_text(api, record_property):
+    record_property("wi", "AC-notes-026")
+    literal = _create_exact_note(api, "a.b")
+    other = _create_exact_note(api, "axb")
+    found = _found_notes(api, "a.b")
+    assert literal["id"] in found  # AC-notes-026/1
+    assert other["id"] not in found  # AC-notes-026/2
+
+
+def test_AC_notes_027_query_longer_than_note_limit(api, record_property):
+    record_property("wi", "AC-notes-027")
+    _create_exact_note(api, "süt al")
+    status, body = _search(api, "a" * 1001)
+    assert status == 200  # AC-notes-027/1
+    assert body["notes"] == []  # AC-notes-027/2
+
+
+def test_AC_notes_028_color_is_kept_but_not_searched(api, record_property):
+    record_property("wi", "AC-notes-028")
+    _delete_all_notes(api)
+    note = _create_exact_note(api, "süt al", color="blue")
+    by_text = _found_notes(api, "süt")
+    status, by_color = _search(api, "blue")
+    assert by_text.get(note["id"], {}).get("color") == "blue"  # AC-notes-028/1
+    assert status == 200 and by_color["notes"] == []  # AC-notes-028/2
