@@ -141,3 +141,26 @@ def test_delete_response_has_no_body(server_port, request_json, record_property)
     head, _, body = raw.partition(b"\r\n\r\n")
     assert head.split()[1] == b"204"
     assert body == b""
+
+
+def test_too_long_text_is_rejected_without_using_an_id(record_property):
+    record_property("wi", "add-note-length-limit#1.1")
+    # Import burada: hata henüz yokken dosyadaki öteki testler çalışmaya devam eder.
+    from app.notes import NoteTooLong
+
+    store = NoteStore()
+    for text in ("a" * 1001, f"  {'ş' * 1001}  "):
+        with pytest.raises(NoteTooLong) as error:
+            store.create(text)
+        assert not isinstance(error.value, EmptyNote)
+    assert store.list_all() == []
+    created = store.create(f"  {'ş' * 1000}\n ")
+    assert created == {"id": 1, "text": "ş" * 1000}
+
+
+def test_post_too_long_text_returns_400(request_json, record_property):
+    record_property("wi", "add-note-length-limit#1.2")
+    text = "b" * 1001
+    assert request_json("POST", "/notes", {"text": text}) == (400, {"error": "Not en fazla 1000 karakter olabilir"})
+    _, listed = request_json("GET", "/notes")
+    assert text not in [note["text"] for note in listed["notes"]]
