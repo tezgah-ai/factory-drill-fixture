@@ -54,7 +54,7 @@ Yok
 - Süresi dolan notlar depodan silinecek.
 - 30 günü dolan bir not için bugünkü cevaplar değişecek: `GET /notes/{id}` `200` yerine `404`, `DELETE /notes/{id}` `204` yerine `404` dönecek; not `GET /notes` listesinden çıkacak.
 - 30 günden yeni notların davranışı değişmeyecek.
-- Süre dolunca olanlar acceptance test'le değil, saati ileri alan unit test'lerle doğrulanacak; acceptance example yalnızca süresi dolmamış notun korunduğunu gösterecek.
+- Süre dolunca olanlar acceptance test'le değil, saati ileri alan unit test'lerle doğrulanacak. Yeni acceptance example yazılmayacak: süresi dolmamış notun okunması bugün de çalışıyor ve `AC-notes-001` bunu kapsıyor.
 
 ### Etkilenen mevcut acceptance example'ler
 
@@ -66,4 +66,4 @@ Yok
 
 ## Davranış değişiklikleri
 
-- `Notları listeleme`: bugün kayıtlı bütün notlar listelenir → bu işten sonra oluşturulmasının üzerinden 30 gün geçen notlar silinir ve listelenmez.
+- `Notları listeleme`: bugün kayıtlı bütün notlar listelenir, okunur ve silinebilir → bu işten sonra oluşturulmasının üzerinden 30 gün geçen notlar silinir, listelenmez; okuma ve silme istekleri `404` döner.

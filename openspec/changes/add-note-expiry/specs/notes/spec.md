@@ -1,18 +1,7 @@
-## ADDED Requirements
-
-### Requirement: Eski notların kendiliğinden silinmesi
-Sistem, oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL). Silinen süresi dolmuş not, hiç var olmayan not gibi cevaplanmalıdır (SHALL).
-
-#### Scenario: AC-notes-023 Süresi dolmamış not korunur
-- **GIVEN** kullanıcı az önce bir not oluşturmuş
-- **WHEN** o not için `GET /notes/{id}` isteği gönderir
-- **THEN** cevabın status'ü `200` olur
-- **AND** cevabın `text` alanı notun metninin aynısıdır
-
 ## MODIFIED Requirements
 
 ### Requirement: Notları listeleme
-Sistem, süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL).
+Sistem, süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş
