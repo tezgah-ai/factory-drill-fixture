@@ -12,7 +12,7 @@ import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from .notes import EmptyNote, NoteStore, NoteTooLong
+from .notes import EmptyNote, InvalidColor, NoteStore, NoteTooLong
 
 STORE = NoteStore()
 
@@ -22,9 +22,10 @@ def health(match, body, query):
 
 
 def create_note(match, body, query):
+    body = body or {}
     try:
-        return 201, STORE.create((body or {}).get("text", ""))
-    except (EmptyNote, NoteTooLong) as e:
+        return 201, STORE.create(body.get("text", ""), color=body.get("color"))
+    except (EmptyNote, NoteTooLong, InvalidColor) as e:
         return 400, {"error": str(e)}
 
 
