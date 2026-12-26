@@ -50,10 +50,12 @@ def greeting(match, body, query):
     name = query.get("name", "")
     if len(name) > 80:
         return 400, {"error": "Ad en fazla 80 karakter olabilir"}
+    english = query.get("lang", "").lower() == "en"
+    salutation = "Hello" if english else "Merhaba"
     if not name.strip():
-        return 200, {"message": "Merhaba, ziyaretçi!"}
+        return 200, {"message": f"{salutation}, {'visitor' if english else 'ziyaretçi'}!"}
     title = TITLES.get(query.get("title", "").lower())
-    return 200, {"message": f"Merhaba, {f'{title} ' if title else ''}{name}!"}
+    return 200, {"message": f"{salutation}, {f'{title} ' if title else ''}{name}!"}
 
 
 ROUTES = [
