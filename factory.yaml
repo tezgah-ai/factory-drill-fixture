@@ -7,6 +7,7 @@ holdout_repo: factory-drill-fixture-holdout   # private; holdout senaryoları (o
 services:
   api:
     path: services/api
+    contract: services/api/src/app/openapi.json
     test:
       tool: pytest
       command: "python -m pytest services/api/tests --continue-on-collection-errors -o junit_family=xunit1 --junitxml=reports/unit-api.xml"

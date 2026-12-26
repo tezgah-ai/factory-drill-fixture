@@ -1,0 +1,13 @@
+schema: factory/intent@1
+work_item: WI-00000000000000000000FZ2DRA
+issue: 1
+change_id: change-drill-greeting
+repos:
+- factory-drill-fixture
+constraints: []
+criteria: []
+behavior_changes:
+- scenario: AC-greeting-001
+  kind: modified
+nondeterministic: []
+open_questions: []
