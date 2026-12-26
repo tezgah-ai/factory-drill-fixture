@@ -1,0 +1,57 @@
+schema: factory/trace@1
+scenarios:
+  AC-greeting-001:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_001_greets_by_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_001_greets_by_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-002:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_002_greets_without_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_002_greets_without_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-003:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_003_greets_with_empty_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_003_greets_with_empty_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-004:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_004_accepts_50_character_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_004_accepts_50_character_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-005:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_005_rejects_51_character_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_005_rejects_51_character_name
+        file: acceptance/greeting/test_greeting.py
