@@ -21,6 +21,7 @@ API ile not oluşturan ve okuyan kullanıcı.
 - Silinen notu geri alma, arşivleme ya da silinmeden önce uyarı.
 - Cevaplara oluşturulma ya da son kullanma tarihi alanı eklemek.
 - Notların kalıcı saklanması: notlar bugünkü gibi bellekte tutulur.
+- Test amaçlı saat kontrolü ya da geçmiş tarihli not oluşturma yolu (preview dahil hiçbir environment'ta).
 
 ## Kısıtlar
 
@@ -45,6 +46,7 @@ Yok
 - Bugün `GET /notes` yaşı ne olursa olsun bütün kayıtlı notları döner. `factory-drill-fixture:services/api/src/app/server.py:37`
 - Bugün eski bir not için `DELETE /notes/{id}` `204` döner. `factory-drill-fixture:services/api/src/app/server.py:41`
 - Acceptance test'ler uygulamaya yalnızca preview URL'i üzerinden erişir. `factory-drill-fixture:acceptance/conftest.py:42`
+- Not oluşturma isteği yalnızca `text` ve `color` değerlerini kullanır; HTTP üzerinden geçmiş tarihli not oluşturulamaz. `factory-drill-fixture:services/api/src/app/server.py:27`
 
 ### Değişecekler ve eklenecekler
 
@@ -52,6 +54,7 @@ Yok
 - Süresi dolan notlar depodan silinecek.
 - 30 günü dolan bir not için bugünkü cevaplar değişecek: `GET /notes/{id}` `200` yerine `404`, `DELETE /notes/{id}` `204` yerine `404` dönecek; not `GET /notes` listesinden çıkacak.
 - 30 günden yeni notların davranışı değişmeyecek.
+- Süre dolunca olanlar acceptance test'le değil, saati ileri alan unit test'lerle doğrulanacak; acceptance example yalnızca süresi dolmamış notun korunduğunu gösterecek.
 
 ### Etkilenen mevcut acceptance example'ler
 
