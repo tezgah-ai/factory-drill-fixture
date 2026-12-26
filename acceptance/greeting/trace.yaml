@@ -176,3 +176,14 @@ scenarios:
         kind: positive
         test: test_AC_greeting_028_title_parameter_ignored_in_english
         file: acceptance/greeting/test_greeting.py
+  AC-greeting-029:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_029_salutation_follows_istanbul_time
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_029_salutation_follows_istanbul_time
+        file: acceptance/greeting/test_greeting.py
