@@ -9,12 +9,19 @@ import argparse
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 from .notes import EmptyNote, InvalidColor, NoteStore, NoteTooLong
 
 STORE = NoteStore()
+
+ISTANBUL = timezone(timedelta(hours=3))
+
+
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 class Query(dict):
@@ -67,7 +74,11 @@ def greeting(match, body, query):
     if len(name) > 80:
         return 400, {"error": "Ad en fazla 80 karakter olabilir"}
     english = query.get("lang", "").lower() == "en"
-    salutation = "Hello" if english else "Merhaba"
+    if english:
+        salutation = "Hello"
+    else:
+        morning = 5 <= utc_now().astimezone(ISTANBUL).hour < 12
+        salutation = "Günaydın" if morning else "Merhaba"
     if not name.strip():
         return 200, {"message": f"{salutation}, {'visitor' if english else 'ziyaretçi'}!"}
     return 200, {"message": f"{salutation}, {name}!"}
