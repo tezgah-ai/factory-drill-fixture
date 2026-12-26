@@ -56,4 +56,4 @@ Yok
 
 ## Davranış değişiklikleri
 
-- Notları listeleme: bugün `GET /notes?q=<ifade>` parametreyi yok sayıp bütün notları döner → bu işten sonra yalnızca metninde ifade geçen notları döner.
+- `Notları listeleme`: bugün `GET /notes?q=<ifade>` parametreyi yok sayıp bütün notları döner → bu işten sonra yalnızca metninde ifade geçen notları döner.
