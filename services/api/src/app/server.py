@@ -35,9 +35,9 @@ def get_note(match, body, query):
 
 def greeting(match, body, query):
     name = query.get("name", "")
-    if len(name) > 50:
-        return 400, {"error": "Ad en fazla 50 karakter olabilir"}
-    return 200, {"message": f"Merhaba, {name if name.strip() else 'dünya'}!"}
+    if len(name) > 80:
+        return 400, {"error": "Ad en fazla 80 karakter olabilir"}
+    return 200, {"message": f"Merhaba, {name if name.strip() else 'ziyaretçi'}!"}
 
 
 ROUTES = [
