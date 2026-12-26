@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT65XA426SVVCZK46R4SNME
+issue: 197
+change_id: add-note-search
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
