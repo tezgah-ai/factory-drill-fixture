@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MAT162S5R4PB9M8Q0N8W1VT6
+issue: 175
+change_id: add-note-length-limit
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
