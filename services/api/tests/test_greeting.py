@@ -206,3 +206,21 @@ def test_greeting_in_the_morning_without_name_and_in_english(
     record_property("wi", "add-morning-greeting#1.5")
     set_istanbul_time(8)
     assert get(f"/greeting{query}") == (200, {"message": message})
+
+
+@pytest.mark.parametrize(
+    "query, name",
+    [
+        (f"name={quote('ş' * 80)}", "ş" * 80),
+        ("name=Ada&lang=tr", "Ada"),
+        ("name=Ada&lang=de", "Ada"),
+        ("name=Ada&title=dr", "Ada"),
+    ],
+    ids=["name-80", "lang-tr", "lang-de", "title-dr"],
+)
+def test_greeting_says_gunaydin_in_the_morning_for_turkish_requests(
+    get, record_property, set_istanbul_time, query, name
+):
+    record_property("wi", "add-morning-greeting#1.1")
+    set_istanbul_time(8)
+    assert get(f"/greeting?{query}") == (200, {"message": f"Günaydın, {name}!"})
