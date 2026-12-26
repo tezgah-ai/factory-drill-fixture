@@ -176,3 +176,102 @@ scenarios:
         kind: positive
         test: test_AC_greeting_028_title_parameter_ignored_in_english
         file: acceptance/greeting/test_greeting.py
+  AC-greeting-029:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_029_capitalizes_lowercase_name
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_029_capitalizes_lowercase_name
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-030:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_030_turkish_dotted_i
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_030_turkish_dotted_i
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-031:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_031_turkish_dotless_i
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_031_turkish_dotless_i
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-032:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_032_capitalizes_lowercase_name_in_english
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_032_capitalizes_lowercase_name_in_english
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-033:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_033_english_i
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_033_english_i
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-034:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_034_name_with_several_words
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_034_name_with_several_words
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-035:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_035_rest_of_name_is_kept
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_035_rest_of_name_is_kept
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-036:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_036_leading_space_is_kept
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_036_leading_space_is_kept
+        file: acceptance/greeting/test_greeting.py
+  AC-greeting-037:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_greeting_037_name_not_starting_with_a_letter
+        file: acceptance/greeting/test_greeting.py
+      - line: 2
+        kind: positive
+        test: test_AC_greeting_037_name_not_starting_with_a_letter
+        file: acceptance/greeting/test_greeting.py

@@ -45,7 +45,7 @@ def test_greeting_uses_default_name(get, record_property, path):
 def test_greeting_accepts_name_up_to_80_code_points(get, record_property, length):
     record_property("wi", "update-greeting-defaults#1.2")
     name = "ş" * length
-    assert get(f"/greeting?name={quote(name)}") == (200, {"message": f"Merhaba, {name}!"})
+    assert get(f"/greeting?name={quote(name)}") == (200, {"message": f"Merhaba, Ş{name[1:]}!"})
 
 
 @pytest.mark.parametrize("char", ["ş", " "])
@@ -88,7 +88,7 @@ def test_greeting_length_limit_and_error_are_same_in_both_languages(get, record_
     name = "ş" * 80
     assert get(f"/greeting?name={quote(name)}&title=prof&lang=en") == (
         200,
-        {"message": f"Hello, {name}!"},
+        {"message": f"Hello, Ş{name[1:]}!"},
     )
     path = f"/greeting?name={quote(char * 81)}"
     status, body = get(f"{path}&lang=en")
@@ -100,7 +100,10 @@ def test_greeting_length_limit_and_error_are_same_in_both_languages(get, record_
 def test_greeting_keeps_name_length_limit_when_title_is_sent(get, record_property, lang_query, salutation):
     record_property("wi", "remove-greeting-title#1.2")
     name = "ş" * 80
-    assert get(f"/greeting?name={quote(name)}&title=prof{lang_query}") == (200, {"message": f"{salutation}, {name}!"})
+    assert get(f"/greeting?name={quote(name)}&title=prof{lang_query}") == (
+        200,
+        {"message": f"{salutation}, Ş{name[1:]}!"},
+    )
     status, body = get(f"/greeting?name={quote(name + 'ş')}&title=prof{lang_query}")
     assert status == 400
     assert "80" in body.get("error", "")
@@ -129,3 +132,85 @@ def test_greeting_route_is_served_alongside_health(get, record_property):
     record_property("wi", "add-greeting#1.3")
     assert get("/health")[0] == 200
     assert get("/greeting")[0] == 200
+
+
+@pytest.mark.parametrize(
+    "name, expected",
+    [
+        ("ada", "Ada"),
+        ("çağla", "Çağla"),
+        ("ada lovelace", "Ada lovelace"),
+        ("mcDonald", "McDonald"),
+        ("aDA", "ADA"),
+        ("  ada  ", "  Ada  "),
+        ("\tada", "\tAda"),
+        ("3ada", "3ada"),
+        ("-ada", "-ada"),
+    ],
+)
+@pytest.mark.parametrize("lang_query, salutation", [("", "Merhaba"), ("&lang=en", "Hello")])
+def test_greeting_capitalizes_only_first_non_blank_character(
+    get, record_property, lang_query, salutation, name, expected
+):
+    record_property("wi", "capitalize-greeting-name#1.1")
+    assert get(f"/greeting?name={quote(name)}{lang_query}") == (200, {"message": f"{salutation}, {expected}!"})
+
+
+@pytest.mark.parametrize(
+    "name, lang_query, message",
+    [
+        ("ilker", "", "Merhaba, İlker!"),
+        ("ışıl", "", "Merhaba, Işıl!"),
+        (" ilker", "", "Merhaba,  İlker!"),
+        ("ilker", "&lang=de", "Merhaba, İlker!"),
+        ("ian", "&lang=en", "Hello, Ian!"),
+        ("ian", "&lang=EN", "Hello, Ian!"),
+        ("ışıl", "&lang=en", "Hello, Işıl!"),
+    ],
+)
+def test_greeting_capitalizes_i_according_to_language(get, record_property, name, lang_query, message):
+    record_property("wi", "capitalize-greeting-name#1.2")
+    assert get(f"/greeting?name={quote(name)}{lang_query}") == (200, {"message": message})
+
+
+@pytest.mark.parametrize("name", ["ß", "ßa", " ßa", "ﬁona"])
+@pytest.mark.parametrize("lang_query, salutation", [("", "Merhaba"), ("&lang=en", "Hello")])
+def test_greeting_keeps_character_without_single_uppercase(get, record_property, lang_query, salutation, name):
+    record_property("wi", "capitalize-greeting-name#1.3")
+    assert get(f"/greeting?name={quote(name)}{lang_query}") == (200, {"message": f"{salutation}, {name}!"})
+
+
+@pytest.mark.parametrize(
+    "lang_query, salutation, default_name",
+    [("", "Merhaba", "ziyaretçi"), ("&lang=en", "Hello", "visitor")],
+)
+def test_greeting_keeps_length_limit_and_default_name_when_capitalizing(
+    get, record_property, lang_query, salutation, default_name
+):
+    record_property("wi", "capitalize-greeting-name#1.4")
+    for query in ["name=", "name=%20%20"]:
+        assert get(f"/greeting?{query}{lang_query}") == (200, {"message": f"{salutation}, {default_name}!"})
+    name = "ß" * 80
+    assert get(f"/greeting?name={quote(name)}{lang_query}") == (200, {"message": f"{salutation}, {name}!"})
+    status, body = get(f"/greeting?name={quote('a' * 81)}{lang_query}")
+    assert status == 400
+    assert "80" in body.get("error", "")
+
+
+@pytest.mark.parametrize(
+    "query, message",
+    [
+        ("name=ada", "Merhaba, Ada!"),
+        ("name=ilker", "Merhaba, İlker!"),
+        ("name=%C4%B1%C5%9F%C4%B1l", "Merhaba, Işıl!"),
+        ("name=ada&lang=en", "Hello, Ada!"),
+        ("name=ian&lang=en", "Hello, Ian!"),
+        ("name=ada%20lovelace", "Merhaba, Ada lovelace!"),
+        ("name=mcDonald", "Merhaba, McDonald!"),
+        ("name=%20ada", "Merhaba,  Ada!"),
+        ("name=3ada", "Merhaba, 3ada!"),
+    ],
+)
+def test_greeting_capitalization_scenarios(get, record_property, query, message):
+    record_property("wi", "capitalize-greeting-name#1.5")
+    assert get(f"/greeting?{query}") == (200, {"message": message})
