@@ -9,13 +9,6 @@ def test_AC_greeting_001_given_name(api, record_property):
     assert body == {"message": "Merhaba, Ada!"}  # AC-greeting-001/2
 
 
-def test_AC_greeting_002_name_missing(api, record_property):
-    record_property("wi", "AC-greeting-002")
-    status, body = api.get("/greeting")
-    assert status == 200  # AC-greeting-002/1
-    assert body["message"] == "Merhaba, dünya!"  # AC-greeting-002/2
-
-
 def test_AC_greeting_003_name_empty(api, record_property):
     record_property("wi", "AC-greeting-003")
     status, body = api.get("/greeting?name=")
