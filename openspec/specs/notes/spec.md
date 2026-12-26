@@ -50,7 +50,7 @@ Sistem, metni boş olan bir notu kaydetmemelidir (SHALL).
 - **AND** not oluşturulmaz
 
 ### Requirement: Notları listeleme
-Sistem, kayıtlı bütün notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL).
+Sistem, süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş
