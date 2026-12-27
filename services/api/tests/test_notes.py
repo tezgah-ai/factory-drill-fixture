@@ -32,12 +32,12 @@ def test_get_unknown_returns_none():
     assert NoteStore().get(99) is None
 
 
-def test_list_all_returns_notes_in_creation_order(record_property):
+def test_list_all_returns_notes_newest_first(record_property):
     record_property("wi", "add-note-list-delete#1.1")
     store = NoteStore()
     assert store.list_all() == []
     created = [store.create(text) for text in ("c", "a", "b")]
-    assert store.list_all() == created
+    assert store.list_all() == created[::-1]
 
 
 def test_list_all_returns_a_copy(record_property):
@@ -117,7 +117,7 @@ def test_get_notes_returns_notes_field(request_json, record_property):
     _, second = request_json("POST", "/notes", {"text": "b"})
     status, body = request_json("GET", "/notes")
     assert status == 200
-    assert [note for note in body["notes"] if note["id"] in (first["id"], second["id"])] == [first, second]
+    assert [note for note in body["notes"] if note["id"] in (first["id"], second["id"])] == [second, first]
 
 
 def test_delete_route_removes_note(request_json, record_property):
@@ -354,14 +354,14 @@ def _search(store, query):
     return store.search(query)
 
 
-def test_search_returns_matching_notes_in_creation_order(record_property):
+def test_search_returns_matching_notes_newest_first(record_property):
     record_property("wi", "add-note-search#1.1")
     store = NoteStore()
     first = store.create("süt al", color="blue")
     store.create("fatura öde")
     second = store.create("yarın süt iade et")
-    assert _search(store, "süt") == [first, second]
-    assert _search(store, " \t süt \n ") == [first, second]
+    assert _search(store, "süt") == [second, first]
+    assert _search(store, " \t süt \n ") == [second, first]
     assert _search(store, "ekmek") == []
     assert _search(store, "blue") == []
 
@@ -411,7 +411,7 @@ def test_get_notes_without_query_returns_all_notes(path, clock, monkeypatch, req
     _serve_clocked_store(clock, monkeypatch)
     _, first = request_json("POST", "/notes", {"text": "süt al"})
     _, second = request_json("POST", "/notes", {"text": "fatura"})
-    assert request_json("GET", path) == (200, {"notes": [first, second], "count": 2})
+    assert request_json("GET", path) == (200, {"notes": [second, first], "count": 2})
 
 
 def test_search_omits_expired_matching_note(clock, record_property):
@@ -574,7 +574,7 @@ def test_delete_notes_with_query_is_rejected(path, clock, monkeypatch, request_j
     _, first = request_json("POST", "/notes", {"text": "süt al"})
     _, second = request_json("POST", "/notes", {"text": "fatura"})
     assert request_json("DELETE", path) == (400, {"error": "Toplu silme sorgu parametresi kabul etmez"})
-    assert request_json("GET", "/notes") == (200, {"notes": [first, second], "count": 2})
+    assert request_json("GET", "/notes") == (200, {"notes": [second, first], "count": 2})
 
 
 def test_delete_notes_route_does_not_reset_ids(clock, monkeypatch, request_json, record_property):
@@ -621,7 +621,7 @@ def test_update_text_keeps_id_color_and_order(record_property):
     expected = {"id": first["id"], "text": "ekmek al", "color": "blue"}
     assert _update_text(store, first["id"], "ekmek al") == expected
     assert store.get(first["id"]) == expected
-    assert store.list_all() == [expected, second]
+    assert store.list_all() == [second, expected]
     assert store.search("ekmek") == [expected]
     assert store.search("süt") == []
     assert _update_text(store, second["id"], "su al") == {"id": second["id"], "text": "su al"}
@@ -1094,14 +1094,14 @@ def _filter_by_tag(store, tag):
     return store.filter_by_tag(tag)
 
 
-def test_filter_by_tag_matches_whole_tag_in_creation_order(record_property):
+def test_filter_by_tag_matches_whole_tag_newest_first(record_property):
     record_property("wi", "add-note-tags#1.3")
     store = NoteStore()
     first = store.create("a", tags=["İş", "ev"])
     store.create("iş")
     store.create("b", tags=["evrak"])
     second = store.create("c", tags=["iş"])
-    assert _filter_by_tag(store, "  ış ") == [first, second]
+    assert _filter_by_tag(store, "  ış ") == [second, first]
     assert _filter_by_tag(store, "ev") == [first]
     assert _filter_by_tag(store, "evr") == []
 
@@ -1109,12 +1109,12 @@ def test_filter_by_tag_matches_whole_tag_in_creation_order(record_property):
 @pytest.mark.parametrize(
     "params, expected",
     [
-        ({"tag": " EV "}, [0, 1]),
+        ({"tag": " EV "}, [1, 0]),
         ({"tag": "ev", "q": "süt"}, [0]),
         ({"tag": "yok"}, []),
-        ({"tag": ""}, [0, 1, 2]),
-        ({"tag": "   "}, [0, 1, 2]),
-        ({"tag": "  ", "q": "süt"}, [0, 2]),
+        ({"tag": ""}, [2, 1, 0]),
+        ({"tag": "   "}, [2, 1, 0]),
+        ({"tag": "  ", "q": "süt"}, [2, 0]),
     ],
 )
 def test_get_notes_filters_by_tag(params, expected, clock, monkeypatch, request_json, record_property):
@@ -1140,3 +1140,43 @@ def test_tag_filter_omits_expired_note(clock, record_property):
     # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
     clock.now = created_at
     assert _filter_by_tag(store, "ev") == [new]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{}, {"q": "süt"}, {"tag": "ev"}, {"q": "süt", "tag": "ev"}],
+    ids=["list", "search", "tag", "search_and_tag"],
+)
+def test_get_notes_returns_newest_first(params, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "sort-notes-newest-first#1.1")
+    _serve_clocked_store(clock, monkeypatch)
+    created = []
+    for text in ("süt al", "süt iade et", "süt raporu"):
+        created.append(request_json("POST", "/notes", {"text": text, "tags": ["ev"]})[1])
+        clock.now += DAY
+    path = "/notes?" + urlencode(params) if params else "/notes"
+    assert request_json("GET", path) == (200, {"notes": created[::-1], "count": 3})
+
+
+def test_store_reads_share_the_newest_first_order(clock, record_property):
+    record_property("wi", "sort-notes-newest-first#1.2")
+    store = _clocked_store(clock)
+    # Saat ilerlemez: aynı anda oluşturulan notlarda da sonradan oluşturulan önce gelir.
+    created = [store.create(text, tags=["ev"]) for text in ("süt c", "süt a", "süt b")]
+    newest_first = created[::-1]
+    assert store.list_all() == newest_first
+    assert store.search("süt") == newest_first
+    assert store.filter_by_tag("ev") == newest_first
+
+
+def test_editing_a_note_keeps_its_place_in_newest_first_order(clock, record_property):
+    record_property("wi", "sort-notes-newest-first#1.3")
+    store = _clocked_store(clock)
+    first = store.create("süt al", tags=["ev"])
+    clock.now += DAY
+    second = store.create("süt iade et", tags=["ev"])
+    clock.now += DAY
+    edited = store.update_text(first["id"], "süt raporu")
+    assert store.list_all() == [second, edited]
+    assert store.search("süt") == [second, edited]
+    assert store.filter_by_tag("ev") == [second, edited]

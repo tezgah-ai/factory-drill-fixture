@@ -50,14 +50,14 @@ Sistem, metni boş olan bir notu kaydetmemelidir (SHALL).
 - **AND** not oluşturulmaz
 
 ### Requirement: Notları listeleme
-Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en eskisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
+Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş
 - **WHEN** `GET /notes` isteği gönderir
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `notes` alanındaki listede iki not da kendi `id` ve `text` değerleriyle yer alır
-- **AND** listede ilk oluşturulan not ikinciden önce gelir
+- **AND** listede ikinci oluşturulan not ilkinden önce gelir
 
 #### Scenario: AC-notes-004 Hiç not yokken liste
 - **GIVEN** kayıtlı hiç not yok
@@ -143,14 +143,14 @@ Sistem, not oluştururken isteğe bağlı `color` alanında `yellow`, `blue`, `g
 - **AND** her cevabın `error` alanı `Renk yellow, blue, green ya da red olmalı` olur
 
 ### Requirement: Notlarda arama
-Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları oluşturulma sırasıyla listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
+Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları en yenisi önce olacak şekilde listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
 
 #### Scenario: AC-notes-020 Yalnızca eşleşen notlar listelenir
 - **GIVEN** kullanıcı sırayla `süt al`, `fatura öde` ve `yarın süt iade et` notlarını oluşturmuş
 - **WHEN** `GET /notes?q=süt` isteği gönderir
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `notes` listesinde `süt al` ve `yarın süt iade et` notları kendi `id` ve `text` değerleriyle yer alır
-- **AND** listede `süt al`, `yarın süt iade et` notundan önce gelir
+- **AND** listede `yarın süt iade et`, `süt al` notundan önce gelir
 - **AND** `fatura öde` notu listede yer almaz
 
 #### Scenario: AC-notes-021 Büyük/küçük harf ayrımı yapılmaz
@@ -284,7 +284,7 @@ Sistem, var olan ve süresi dolmamış bir notun metnini `PATCH /notes/{id}` ist
 #### Scenario: AC-notes-040 Düzenlenen not listede ve aramada
 - **GIVEN** kullanıcı sırayla `süt al` ve `fatura öde` notlarını oluşturmuş
 - **WHEN** birinci notun metnini `PATCH /notes/{id}` ile `ekmek al` yapar
-- **THEN** `GET /notes` listesinde düzenlenen not ikinci nottan önce gelir
+- **THEN** `GET /notes` listesinde düzenlenen not ikinci nottan sonra gelir
 - **AND** `GET /notes` cevabının `count` değeri düzenlemeden önceki değere eşittir
 - **AND** `GET /notes?q=ekmek` cevabının `notes` listesinde düzenlenen not yer alır
 - **AND** `GET /notes?q=süt` cevabının `notes` listesinde düzenlenen not yer almaz
@@ -390,13 +390,13 @@ Sistem, not oluştururken isteğe bağlı `tags` listesindeki en çok 10 etiketi
 - **AND** `GET /notes?tag=ev` cevabının `notes` listesinde o not yer alır
 
 ### Requirement: Etikete göre bulma
-Sistem, `GET /notes` isteğinde boş olmayan bir `tag` parametresi verildiğinde yalnızca süresi dolmamış ve o etiketi taşıyan notları oluşturulma sırasıyla listelemelidir (SHALL). Etiketin tamamı eşleşmelidir; ifadenin kenar boşlukları atılır ve aramadaki harf eşitliği uygulanır. `q` de verilirse not iki koşula da uymalıdır.
+Sistem, `GET /notes` isteğinde boş olmayan bir `tag` parametresi verildiğinde yalnızca süresi dolmamış ve o etiketi taşıyan notları en yenisi önce olacak şekilde listelemelidir (SHALL). Etiketin tamamı eşleşmelidir; ifadenin kenar boşlukları atılır ve aramadaki harf eşitliği uygulanır. `q` de verilirse not iki koşula da uymalıdır.
 
 #### Scenario: AC-notes-054 Yalnızca etiketi taşıyan notlar listelenir
 - **GIVEN** kullanıcı başka hiçbir notta olmayan bir etiketle iki not, ayrıca etiketsiz bir not ve başka etiketli bir not oluşturmuş
 - **WHEN** o etiketi `tag` parametresinde vererek `GET /notes` isteği gönderir
 - **THEN** cevabın status'ü `200` olur
-- **AND** cevabın `notes` listesinde yalnızca o etiketi taşıyan iki not, oluşturulma sırasıyla yer alır
+- **AND** cevabın `notes` listesinde yalnızca o etiketi taşıyan iki not, en yenisi önce olacak şekilde yer alır
 - **AND** cevabın `count` alanı `2` olur
 
 #### Scenario: AC-notes-055 Etikette harf ayrımı ve kenar boşluğu
