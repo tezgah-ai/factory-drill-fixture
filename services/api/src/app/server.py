@@ -110,7 +110,7 @@ def greeting(match, body, query):
         salutation = "Hello"
     else:
         morning = 5 <= utc_now().astimezone(ISTANBUL).hour < 12
-        salutation = "Günaydın" if morning else "Merhaba"
+        salutation = "Günaydın" if morning else "Selam"
     if not name.strip():
         return 200, {"message": f"{salutation}, {'visitor' if english else 'ziyaretçi'}!"}
     return 200, {"message": f"{salutation}, {name}!"}

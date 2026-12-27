@@ -52,20 +52,20 @@ def get():
 
 def test_greeting_message(get, record_property):
     record_property("wi", "add-greeting#1.1")
-    assert get("/greeting?name=Ada") == (200, {"message": "Merhaba, Ada!"})
+    assert get("/greeting?name=Ada") == (200, {"message": "Selam, Ada!"})
 
 
 @pytest.mark.parametrize("path", ["/greeting", "/greeting?name=", "/greeting?name=%20%20"])
 def test_greeting_uses_default_name(get, record_property, path):
     record_property("wi", "update-greeting-defaults#1.1")
-    assert get(path) == (200, {"message": "Merhaba, ziyaretçi!"})
+    assert get(path) == (200, {"message": "Selam, ziyaretçi!"})
 
 
 @pytest.mark.parametrize("length", [51, 80])
 def test_greeting_accepts_name_up_to_80_code_points(get, record_property, length):
     record_property("wi", "update-greeting-defaults#1.2")
     name = "ş" * length
-    assert get(f"/greeting?name={quote(name)}") == (200, {"message": f"Merhaba, {name}!"})
+    assert get(f"/greeting?name={quote(name)}") == (200, {"message": f"Selam, {name}!"})
 
 
 @pytest.mark.parametrize("char", ["ş", " "])
@@ -77,7 +77,7 @@ def test_greeting_rejects_name_of_81_code_points(get, record_property, char):
 
 
 @pytest.mark.parametrize("value", ["dr", "av", "prof", "doc", "muh", "DR"])
-@pytest.mark.parametrize("lang_query, salutation", [("", "Merhaba"), ("&lang=en", "Hello")])
+@pytest.mark.parametrize("lang_query, salutation", [("", "Selam"), ("&lang=en", "Hello")])
 def test_greeting_ignores_title(get, record_property, lang_query, salutation, value):
     record_property("wi", "remove-greeting-title#1.1")
     assert get(f"/greeting?name=Ada&title={value}{lang_query}") == (200, {"message": f"{salutation}, Ada!"})
@@ -99,7 +99,7 @@ def test_greeting_uses_english_default_name(get, record_property, query):
 def test_greeting_stays_turkish_for_other_lang_values(get, record_property, lang):
     record_property("wi", "add-english-greeting#1.2")
     assert get("/greeting?name=Ada&lang=en") == (200, {"message": "Hello, Ada!"})
-    assert get(f"/greeting?name=Ada&lang={lang}") == (200, {"message": "Merhaba, Ada!"})
+    assert get(f"/greeting?name=Ada&lang={lang}") == (200, {"message": "Selam, Ada!"})
 
 
 @pytest.mark.parametrize("char", ["ş", " "])
@@ -116,7 +116,7 @@ def test_greeting_length_limit_and_error_are_same_in_both_languages(get, record_
     assert (status, body) == get(path)
 
 
-@pytest.mark.parametrize("lang_query, salutation", [("", "Merhaba"), ("&lang=en", "Hello")])
+@pytest.mark.parametrize("lang_query, salutation", [("", "Selam"), ("&lang=en", "Hello")])
 def test_greeting_keeps_name_length_limit_when_title_is_sent(get, record_property, lang_query, salutation):
     record_property("wi", "remove-greeting-title#1.2")
     name = "ş" * 80
@@ -129,8 +129,8 @@ def test_greeting_keeps_name_length_limit_when_title_is_sent(get, record_propert
 @pytest.mark.parametrize(
     "lang_query, salutation, default_name",
     [
-        ("", "Merhaba", "ziyaretçi"),
-        ("&lang=de", "Merhaba", "ziyaretçi"),
+        ("", "Selam", "ziyaretçi"),
+        ("&lang=de", "Selam", "ziyaretçi"),
         ("&lang=en", "Hello", "visitor"),
         ("&lang=EN", "Hello", "visitor"),
     ],
@@ -143,6 +143,31 @@ def test_greeting_keeps_default_name_and_language_when_title_is_sent(
         path = f"/greeting?{name_query}title=dr{lang_query}"
         assert get(path) == (200, {"message": f"{salutation}, {default_name}!"})
     assert get(f"/greeting?name=Ada&title=dr{lang_query}") == (200, {"message": f"{salutation}, Ada!"})
+
+
+@pytest.mark.parametrize(
+    "hour, query, message",
+    [
+        (15, "?name=Ada", "Selam, Ada!"),
+        (15, "", "Selam, ziyaretçi!"),
+        (8, "?name=Ada", "Günaydın, Ada!"),
+        (15, "?name=Ada&lang=en", "Hello, Ada!"),
+    ],
+    ids=["name", "default-name", "morning", "english"],
+)
+def test_greeting_uses_selam_as_turkish_salutation(
+    get, record_property, set_istanbul_time, hour, query, message
+):
+    record_property("wi", "update-greeting-salutation#1.1")
+    set_istanbul_time(hour)
+    assert get(f"/greeting{query}") == (200, {"message": message})
+
+
+@pytest.mark.parametrize("hour, minute", [(4, 59), (12, 0)])
+def test_greeting_says_selam_next_to_morning_boundaries(get, record_property, set_istanbul_time, hour, minute):
+    record_property("wi", "update-greeting-salutation#1.2")
+    set_istanbul_time(hour, minute)
+    assert get("/greeting") == (200, {"message": "Selam, ziyaretçi!"})
 
 
 def test_greeting_route_is_served_alongside_health(get, record_property):
@@ -171,19 +196,19 @@ def test_greeting_reads_current_time_on_each_request(get, record_property, set_i
     set_istanbul_time(9)
     assert get("/greeting?name=Ada") == (200, {"message": "Günaydın, Ada!"})
     set_istanbul_time(14)
-    assert get("/greeting?name=Ada") == (200, {"message": "Merhaba, Ada!"})
+    assert get("/greeting?name=Ada") == (200, {"message": "Selam, Ada!"})
 
 
 @pytest.mark.parametrize("hour, minute", [(0, 0), (13, 0), (18, 0), (23, 59)])
-def test_greeting_says_merhaba_outside_morning(get, record_property, set_istanbul_time, hour, minute):
+def test_greeting_says_selam_outside_morning(get, record_property, set_istanbul_time, hour, minute):
     record_property("wi", "add-morning-greeting#1.3")
     set_istanbul_time(hour, minute)
-    assert get("/greeting?name=Ada") == (200, {"message": "Merhaba, Ada!"})
+    assert get("/greeting?name=Ada") == (200, {"message": "Selam, Ada!"})
 
 
 @pytest.mark.parametrize(
     "hour, minute, salutation",
-    [(4, 59, "Merhaba"), (5, 0, "Günaydın"), (11, 59, "Günaydın"), (12, 0, "Merhaba")],
+    [(4, 59, "Selam"), (5, 0, "Günaydın"), (11, 59, "Günaydın"), (12, 0, "Selam")],
 )
 def test_greeting_morning_boundaries(get, record_property, set_istanbul_time, hour, minute, salutation):
     record_property("wi", "add-morning-greeting#1.4")
