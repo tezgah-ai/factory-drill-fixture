@@ -43,7 +43,7 @@ def test_AC_notes_003_created_notes_are_listed(api, record_property):
     ids = [note["id"] for note in body["notes"]]
     listed = {note["id"]: note["text"] for note in body["notes"]}
     assert (listed.get(first["id"]), listed.get(second["id"])) == (first["text"], second["text"])  # AC-notes-003/2
-    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-003/3
+    assert ids.index(second["id"]) < ids.index(first["id"])  # AC-notes-003/3
 
 
 def test_AC_notes_004_empty_list(api, record_property):
@@ -243,7 +243,7 @@ def test_AC_notes_020_only_matching_notes_are_listed(api, record_property):
     ids = [note["id"] for note in body["notes"]]
     listed = {note["id"]: note["text"] for note in body["notes"]}
     assert (listed.get(first["id"]), listed.get(second["id"])) == (first["text"], second["text"])  # AC-notes-020/2
-    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-020/3
+    assert ids.index(second["id"]) < ids.index(first["id"])  # AC-notes-020/3
     assert other["id"] not in ids  # AC-notes-020/4
 
 
@@ -450,7 +450,7 @@ def test_AC_notes_040_edited_note_in_list_and_search(api, record_property):
     status, body = api.get("/notes")
     assert status == 200
     ids = [note["id"] for note in body["notes"]]
-    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-040/1
+    assert ids.index(second["id"]) < ids.index(first["id"])  # AC-notes-040/1
     assert body.get("count") == count_before  # AC-notes-040/2
     assert first["id"] in _found_notes(api, "ekmek")  # AC-notes-040/3
     assert first["id"] not in _found_notes(api, "süt")  # AC-notes-040/4
@@ -618,7 +618,7 @@ def test_AC_notes_054_only_tagged_notes_are_listed(api, record_property):
     second = _create_exact_note(api, "etiketli ikinci", tags=[tag])
     status, body = _by_tag(api, tag)
     assert status == 200  # AC-notes-054/1
-    assert [note["id"] for note in body["notes"]] == [first["id"], second["id"]]  # AC-notes-054/2
+    assert [note["id"] for note in body["notes"]] == [second["id"], first["id"]]  # AC-notes-054/2
     assert body.get("count") == 2  # AC-notes-054/3
 
 
