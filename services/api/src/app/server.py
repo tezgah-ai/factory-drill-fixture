@@ -87,6 +87,12 @@ def share_note(match, body, query):
     return 201 if is_new else 200, {"path": f"/shared/{token}"}
 
 
+def unshare_note(match, body, query):
+    if STORE.unshare(int(match.group(1))):
+        return 204, None
+    return 404, {"error": "Not bulunamadı"}
+
+
 def get_shared_note(match, body, query):
     note = STORE.get_shared(match.group(1))
     if note is None:
@@ -120,6 +126,7 @@ ROUTES = [
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
     ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
     ("POST", re.compile(r"^/notes/(\d+)/share$"), share_note),
+    ("DELETE", re.compile(r"^/notes/(\d+)/share$"), unshare_note),
     ("GET", re.compile(r"^/shared/([^/]+)$"), get_shared_note),
 ]
 

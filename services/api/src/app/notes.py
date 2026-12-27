@@ -125,6 +125,15 @@ class NoteStore:
             self._shared_ids[token] = note_id
         return token, True
 
+    def unshare(self, note_id: int) -> bool:
+        """Notun paylaşım linkini iptal eder; not kalır. Not yoksa False döner."""
+        with self._lock:
+            self._purge_expired()
+            if note_id not in self._notes:
+                return False
+            self._drop_token(note_id)
+        return True
+
     def get_shared(self, token: str) -> dict | None:
         """Paylaşım anahtarının notunu verir; anahtar geçersizse None döner."""
         with self._lock:
