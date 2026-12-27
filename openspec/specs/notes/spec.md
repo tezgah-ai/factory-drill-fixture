@@ -50,7 +50,7 @@ Sistem, metni boş olan bir notu kaydetmemelidir (SHALL).
 - **AND** not oluşturulmaz
 
 ### Requirement: Notları listeleme
-Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları oluşturulma sırasıyla, en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
+Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları, sabit olanlar önce ve her grup kendi içinde en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş
@@ -217,7 +217,7 @@ Sistem, not oluştururken isteğe bağlı `tags` listesindeki en çok 10 etiketi
 - **AND** `GET /notes?tag=ev` cevabının `notes` listesinde o not yer alır
 
 ### Requirement: Etikete göre bulma
-Sistem, `GET /notes` isteğinde boş olmayan bir `tag` parametresi verildiğinde yalnızca süresi dolmamış ve o etiketi taşıyan notları en yenisi önce olacak şekilde listelemelidir (SHALL). Etiketin tamamı eşleşmelidir; ifadenin kenar boşlukları atılır ve aramadaki harf eşitliği uygulanır. `q` de verilirse not iki koşula da uymalıdır.
+Sistem, `GET /notes` isteğinde boş olmayan bir `tag` parametresi verildiğinde yalnızca süresi dolmamış ve o etiketi taşıyan notları, sabit olanlar önce, her grup en yenisi önce olacak şekilde listelemelidir (SHALL). Etiketin tamamı eşleşmelidir; ifadenin kenar boşlukları atılır ve aramadaki harf eşitliği uygulanır. `q` de verilirse not iki koşula da uymalıdır.
 
 #### Scenario: AC-notes-054 Yalnızca etiketi taşıyan notlar listelenir
 - **GIVEN** kullanıcı başka hiçbir notta olmayan bir etiketle iki not, ayrıca etiketsiz bir not ve başka etiketli bir not oluşturmuş
@@ -250,6 +250,11 @@ Sistem, `GET /notes` isteğinde boş olmayan bir `tag` parametresi verildiğinde
 - **THEN** her isteğin status'ü `200` olur
 - **AND** her cevabın `notes` listesinde iki not da yer alır
 
+#### Scenario: AC-notes-068 Etiket listesinde sabit not önde
+- **GIVEN** kullanıcı sırayla, başka hiçbir notta olmayan bir etiketle iki not oluşturmuş ve ilkini sabitlemiş
+- **WHEN** o etiketi `tag` parametresinde vererek `GET /notes` isteği gönderir
+- **THEN** cevabın `notes` listesinde sabit not diğerinden önce gelir
+
 ### Requirement: Renk alanının yok sayılması
 Sistem, not oluşturma ve düzenleme isteklerindeki `color` alanını, değeri ne olursa olsun, yok saymalıdır (SHALL). Hiçbir not cevabı `color` alanı taşımamalıdır (SHALL NOT).
 
@@ -275,7 +280,7 @@ Sistem, not oluşturma ve düzenleme isteklerindeki `color` alanını, değeri n
 - **AND** cevapta `color` alanı yoktur
 
 ### Requirement: Metinde not arama
-Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları en yenisi önce olacak şekilde listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
+Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları, sabit olanlar önce, her grup en yenisi önce olacak şekilde listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
 
 #### Scenario: AC-notes-020 Yalnızca eşleşen notlar listelenir
 - **GIVEN** kullanıcı sırayla `süt al`, `fatura öde` ve `yarın süt iade et` notlarını oluşturmuş
@@ -326,6 +331,11 @@ Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde y
 - **WHEN** `q` değeri 1001 karakter olan bir `GET /notes` isteği gönderir
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `notes` alanı boş bir listedir
+
+#### Scenario: AC-notes-067 Aramada sabit not önde
+- **GIVEN** kullanıcı sırayla, başka hiçbir notta geçmeyen bir ifadeyi taşıyan iki not oluşturmuş ve ilkini sabitlemiş
+- **WHEN** o ifadeyi `q` parametresinde vererek `GET /notes` isteği gönderir
+- **THEN** cevabın `notes` listesinde sabit not diğerinden önce gelir
 
 ### Requirement: Not metnini değiştirme
 Sistem, var olan ve süresi dolmamış bir notun metnini `PATCH /notes/{id}` isteğinin `text` alanıyla değiştirmelidir (SHALL). Yeni metne not oluşturmadaki boşluk kırpma, boş metin ve 1000 karakter kuralları uygulanır; reddedilen istek notu değiştirmemelidir (SHALL NOT). Düzenleme notun kimliğini, listedeki sırasını ve silinme süresini değiştirmez.
@@ -379,3 +389,58 @@ Sistem, var olan ve süresi dolmamış bir notun metnini `PATCH /notes/{id}` ist
 - **THEN** cevabın status'ü `400` olur
 - **AND** cevabın `error` alanı `Geçersiz JSON` olur
 - **AND** not kimliğiyle okunduğunda `text` alanı `süt al` olur
+
+### Requirement: Not sabitleme
+Sistem, var olan ve süresi dolmamış bir notu `POST /notes/{id}/pin` isteğiyle sabitlemeli, `DELETE /notes/{id}/pin` isteğiyle sabitliğini kaldırmalıdır (SHALL). Sabit not, not cevaplarında `pinned: true` taşır; sabit olmayan notta `pinned` alanı yoktur. Sabit not sayısında sınır yoktur. Metin düzenleme sabitliği değiştirmez.
+
+#### Scenario: AC-notes-060 Not sabitleme
+- **GIVEN** kullanıcı bir not oluşturmuş
+- **WHEN** o not için `POST /notes/{id}/pin` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `pinned` alanı `true` olur
+- **AND** not kimliğiyle okunduğunda `pinned` alanı `true` olur
+
+#### Scenario: AC-notes-061 Sabit not listenin en üstünde
+- **GIVEN** kullanıcı sırayla `süt al`, `fatura öde` ve `toplantı` notlarını oluşturmuş
+- **WHEN** `süt al` notunu sabitleyip `GET /notes` isteği gönderir
+- **THEN** cevabın `notes` listesinde `süt al` notu, `toplantı` ve `fatura öde` notlarından önce gelir
+- **AND** `toplantı` notu `fatura öde` notundan önce gelir
+- **AND** listedeki `süt al` notunun `pinned` alanı `true` olur
+- **AND** listedeki `toplantı` notunda `pinned` alanı yoktur
+- **AND** cevabın `count` alanı `notes` listesinin eleman sayısına eşittir
+
+#### Scenario: AC-notes-062 Birden çok sabit not
+- **GIVEN** kullanıcı sırayla `bir`, `iki`, `üç` ve `dört` notlarını oluşturmuş
+- **WHEN** sırayla `iki`, `üç` ve `bir` notlarını sabitleyip `GET /notes` isteği gönderir
+- **THEN** cevabın `notes` listesinde `üç` notu `iki` notundan önce gelir
+- **AND** `iki` notu `bir` notundan önce gelir
+- **AND** `bir` notu `dört` notundan önce gelir
+
+#### Scenario: AC-notes-063 Sabitliği kaldırma
+- **GIVEN** kullanıcı sırayla `süt al` ve `toplantı` notlarını oluşturmuş ve `süt al` notunu sabitlemiş
+- **WHEN** `süt al` notu için `DELETE /notes/{id}/pin` isteği gönderir
+- **THEN** cevabın status'ü `204` olur
+- **AND** cevabın gövdesi boştur
+- **AND** `GET /notes` listesinde `toplantı` notu `süt al` notundan önce gelir
+- **AND** `süt al` notu kimliğiyle okunduğunda cevapta `pinned` alanı yoktur
+
+#### Scenario: AC-notes-064 Tekrarlanan sabitleme ve kaldırma
+- **GIVEN** kullanıcı biri sabitlenmiş, diğeri sabitlenmemiş iki not oluşturmuş
+- **WHEN** sabit not için `POST /notes/{id}/pin`, sabit olmayan not için `DELETE /notes/{id}/pin` isteği gönderir
+- **THEN** `POST` isteğinin status'ü `200` olur
+- **AND** `POST` cevabının `pinned` alanı `true` olur
+- **AND** `DELETE` isteğinin status'ü `204` olur
+- **AND** iki not da `GET /notes` listesinde yer almaya devam eder
+
+#### Scenario: AC-notes-065 Olmayan ya da silinmiş notta sabitleme
+- **GIVEN** verilen kimlikte bir not yok, çünkü hiç oluşturulmamış ya da daha önce silinmiş
+- **WHEN** kullanıcı o kimlik için `POST /notes/{id}/pin` ve `DELETE /notes/{id}/pin` istekleri gönderir
+- **THEN** iki isteğin de status'ü `404` olur
+- **AND** iki cevabın da `error` alanı `Not bulunamadı` olur
+
+#### Scenario: AC-notes-066 Düzenleme sabitliği değiştirmez
+- **GIVEN** kullanıcı bir not oluşturup sabitlemiş
+- **WHEN** o not için `text` alanı `yeni metin` ve `pinned` alanı `false` olan bir `PATCH /notes/{id}` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `pinned` alanı `true` olur
+- **AND** not kimliğiyle okunduğunda `pinned` alanı `true` olur
