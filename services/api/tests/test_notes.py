@@ -746,7 +746,6 @@ def test_patch_of_expired_note_returns_404(clock, monkeypatch, request_json, rec
     assert request_json("PATCH", f"/notes/{note['id']}", {"text": "b"}) == NOT_FOUND
 
 
-<<<<<<< HEAD
 def _share(store, note_id):
     """-> (anahtar, yeni mi) ya da not yoksa None. İşlem yokken test error değil failure verir."""
     if not hasattr(store, "share"):
@@ -994,7 +993,8 @@ def test_delete_share_route(clock, monkeypatch, request_json, record_property):
     assert request_json("DELETE", f"/notes/{note['id'] + 1}/share") == NOT_FOUND
     clock.now += 30 * DAY
     assert request_json("DELETE", path) == NOT_FOUND
-=======
+
+
 TAGS_TYPE_ERROR = "Etiketler boş olmayan metinlerden oluşan bir liste olmalı"
 TAG_LENGTH_ERROR = "Etiket en fazla 30 karakter olabilir"
 TAG_COUNT_ERROR = "Bir notta en fazla 10 etiket olabilir"
@@ -1140,4 +1140,3 @@ def test_tag_filter_omits_expired_note(clock, record_property):
     # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
     clock.now = created_at
     assert _filter_by_tag(store, "ev") == [new]
->>>>>>> origin/main
