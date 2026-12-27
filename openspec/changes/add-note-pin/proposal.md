@@ -37,13 +37,13 @@ Yok
 
 ### Mevcut durum
 
-- `GET /notes` notları en yenisi önce verir: `factory-drill-fixture:services/api/src/app/notes.py:112`
-- Arama ve etiket filtresi aynı sırayı kullanır: `factory-drill-fixture:services/api/src/app/notes.py:117`, `factory-drill-fixture:services/api/src/app/notes.py:121`
+- `GET /notes` notları en yenisi önce verir: `factory-drill-fixture:services/api/src/app/notes.py:101`
+- Arama ve etiket filtresi aynı sırayı kullanır: `factory-drill-fixture:services/api/src/app/notes.py:106`, `factory-drill-fixture:services/api/src/app/server.py:58`
 - Sabitleme adresi yoktur; tanınmayan istek `404` ve `Bulunamadı` alır: `factory-drill-fixture:services/api/src/app/server.py:153`
-- Metin düzenleme notun öteki alanlarını korur: `factory-drill-fixture:services/api/src/app/notes.py:132`
-- Süresi dolan her not silinir: `factory-drill-fixture:services/api/src/app/notes.py:187`
-- Toplu silme bütün notları siler: `factory-drill-fixture:services/api/src/app/notes.py:143`
-- Paylaşım adresi yalnızca `text` ve `color` döndürür: `factory-drill-fixture:services/api/src/app/server.py:105`
+- Metin düzenleme notun öteki alanlarını korur: `factory-drill-fixture:services/api/src/app/notes.py:121`
+- Süresi dolan her not silinir: `factory-drill-fixture:services/api/src/app/notes.py:179`
+- Toplu silme bütün notları siler: `factory-drill-fixture:services/api/src/app/notes.py:135`
+- Paylaşım adresi yalnızca `text` döndürür: `factory-drill-fixture:services/api/src/app/server.py:105`
 
 ### Değişecekler ve eklenecekler
 
@@ -62,5 +62,5 @@ Yok
 ## Davranış değişiklikleri
 
 - `Notları listeleme`: bugün bütün notlar en yenisi önce sıralanır → bu işten sonra sabit notlar önce gelir, her grup kendi içinde en yenisi önce sıralanır.
-- `Notlarda arama`: bugün eşleşen notlar en yenisi önce gelir → bu işten sonra eşleşenlerin sabit olanları önce gelir, her grup en yenisi önce listelenir.
+- `Metinde not arama`: bugün eşleşen notlar en yenisi önce gelir → bu işten sonra eşleşenlerin sabit olanları önce gelir, her grup en yenisi önce listelenir.
 - `Etikete göre bulma`: bugün etiketi taşıyan notlar en yenisi önce gelir → bu işten sonra bunların sabit olanları önce gelir, her grup en yenisi önce listelenir.

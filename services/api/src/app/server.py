@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from .notes import EmptyNote, InvalidColor, InvalidTags, NoteStore, NoteTooLong, has_tag
+from .notes import EmptyNote, InvalidTags,NoteStore, NoteTooLong, has_tag
 
 STORE = NoteStore()
 
@@ -39,8 +39,8 @@ def health(match, body, query):
 def create_note(match, body, query):
     body = body or {}
     try:
-        return 201, STORE.create(body.get("text", ""), color=body.get("color"), tags=body.get("tags"))
-    except (EmptyNote, NoteTooLong, InvalidColor, InvalidTags) as e:
+        return 201, STORE.create(body.get("text", ""), tags=body.get("tags"))
+    except (EmptyNote, NoteTooLong, InvalidTags) as e:
         return 400, {"error": str(e)}
 
 
@@ -101,8 +101,8 @@ def get_shared_note(match, body, query):
     note = STORE.get_shared(match.group(1))
     if note is None:
         return 404, {"error": "Not bulunamadı"}
-    # Linki alan kişi yalnızca metni ve rengi görür.
-    return 200, {key: note[key] for key in ("text", "color") if key in note}
+    # Linki alan kişi yalnızca metni görür.
+    return 200, {"text": note["text"]}
 
 
 def greeting(match, body, query):

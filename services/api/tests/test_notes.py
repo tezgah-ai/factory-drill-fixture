@@ -168,49 +168,33 @@ def test_post_too_long_text_returns_400(request_json, record_property):
     assert text not in [note["text"] for note in listed["notes"]]
 
 
-def test_invalid_color_is_rejected(record_property):
-    record_property("wi", "add-note-color#1.1")
-    # Import burada: hata sınıfı henüz yokken dosyadaki öteki testler çalışmaya devam eder.
-    from app.notes import InvalidColor
-
+def test_create_takes_tags_right_after_text(record_property):
+    record_property("wi", "remove-note-color#1.1")
     store = NoteStore()
-    for color in ("purple", "", "   ", 5, ["red"], {}):
-        with pytest.raises(InvalidColor) as error:
-            store.create("a", color=color)
-        assert str(error.value) == "Renk yellow, blue, green ya da red olmalı"
-    assert store.list_all() == []
+    # `color` parametresi kalktığı için metinden sonraki parametre `tags` olur.
+    note = store.create("a", ["ev"])
+    assert note == {"id": note["id"], "text": "a", "tags": ["ev"]}
+    assert store.get(note["id"]) == note
 
 
-def test_valid_color_is_stored_lowercase(record_property):
-    record_property("wi", "add-note-color#1.2")
-    store = NoteStore()
-    for color in ("yellow", "Blue", "GREEN", "red"):
-        note = store.create("a", color=color)
-        assert note == {"id": note["id"], "text": "a", "color": color.lower()}
-        assert store.get(note["id"]) == note
-
-
-def test_note_without_color_has_no_color_field(record_property):
-    record_property("wi", "add-note-color#1.2")
-    store = NoteStore()
-    assert store.create("a", color=None) == {"id": 1, "text": "a"}
-    assert store.create("b") == {"id": 2, "text": "b"}
-
-
-def test_post_note_with_color(request_json, record_property):
-    record_property("wi", "add-note-color#1.3")
-    status, note = request_json("POST", "/notes", {"text": "a", "color": "Red"})
-    assert (status, note.get("color")) == (201, "red")
+@pytest.mark.parametrize("color", ["yellow", "Red", "purple", "", "   ", 5, ["red"], {}, None])
+def test_post_ignores_color(color, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "remove-note-color#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    status, note = request_json("POST", "/notes", {"text": "a", "color": color})
+    assert (status, note) == (201, {"id": note.get("id"), "text": "a"})
     assert request_json("GET", f"/notes/{note['id']}") == (200, note)
 
 
-def test_post_invalid_color_returns_400(request_json, record_property):
-    record_property("wi", "add-note-color#1.3")
-    text = "geçersiz renkli not"
-    response = request_json("POST", "/notes", {"text": text, "color": "purple"})
-    assert response == (400, {"error": "Renk yellow, blue, green ya da red olmalı"})
-    _, listed = request_json("GET", "/notes")
-    assert text not in [note["text"] for note in listed["notes"]]
+def test_no_note_response_carries_color(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "remove-note-color#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al", "color": "blue"})
+    expected = {"id": note["id"], "text": "süt al"}
+    assert request_json("GET", "/notes") == (200, {"notes": [expected], "count": 1})
+    assert request_json("GET", "/notes?q=s%C3%BCt") == (200, {"notes": [expected], "count": 1})
+    edited = {"id": note["id"], "text": "ekmek al"}
+    assert request_json("PATCH", f"/notes/{note['id']}", {"text": "ekmek al", "color": "red"}) == (200, edited)
 
 
 DAY = 24 * 60 * 60
@@ -248,8 +232,8 @@ def _serve_clocked_store(clock, monkeypatch):
 def test_age_is_counted_from_each_notes_creation(clock, record_property):
     record_property("wi", "add-note-expiry#1.1")
     clocked_store = _clocked_store(clock)
-    old = clocked_store.create("eski", color="blue")
-    assert old == {"id": old["id"], "text": "eski", "color": "blue"}
+    old = clocked_store.create("eski")
+    assert old == {"id": old["id"], "text": "eski"}
     clock.now += 10 * DAY
     new = clocked_store.create("yeni")
     assert new == {"id": new["id"], "text": "yeni"}
@@ -357,13 +341,12 @@ def _search(store, query):
 def test_search_returns_matching_notes_newest_first(record_property):
     record_property("wi", "add-note-search#1.1")
     store = NoteStore()
-    first = store.create("süt al", color="blue")
+    first = store.create("süt al")
     store.create("fatura öde")
     second = store.create("yarın süt iade et")
     assert _search(store, "süt") == [second, first]
     assert _search(store, " \t süt \n ") == [second, first]
     assert _search(store, "ekmek") == []
-    assert _search(store, "blue") == []
 
 
 @pytest.mark.parametrize(
@@ -508,7 +491,7 @@ def test_delete_all_removes_every_note(clock, record_property):
     store = _clocked_store(clock)
     _delete_all(store)
     assert store.list_all() == []
-    created = [store.create("a"), store.create("b", color="blue")]
+    created = [store.create("a"), store.create("b")]
     _delete_all(store)
     assert store.list_all() == []
     assert [store.get(note["id"]) for note in created] == [None, None]
@@ -545,7 +528,7 @@ def test_delete_notes_route_removes_all_notes(clock, monkeypatch, request_json, 
     record_property("wi", "add-note-bulk-delete#1.2")
     _serve_clocked_store(clock, monkeypatch)
     _, first = request_json("POST", "/notes", {"text": "a"})
-    _, second = request_json("POST", "/notes", {"text": "b", "color": "red"})
+    _, second = request_json("POST", "/notes", {"text": "b"})
     assert request_json("DELETE", "/notes") == (204, None)
     assert request_json("GET", "/notes") == (200, {"notes": [], "count": 0})
     for note in (first, second):
@@ -613,12 +596,12 @@ def test_update_text_applies_the_same_text_rules_as_create(record_property):
     assert _update_text(store, note_id, f"  {'ş' * 1000}\n ") == {"id": note_id, "text": "ş" * 1000}
 
 
-def test_update_text_keeps_id_color_and_order(record_property):
+def test_update_text_keeps_id_and_order(record_property):
     record_property("wi", "add-note-edit#1.2")
     store = NoteStore()
-    first = store.create("süt al", color="blue")
+    first = store.create("süt al")
     second = store.create("fatura öde")
-    expected = {"id": first["id"], "text": "ekmek al", "color": "blue"}
+    expected = {"id": first["id"], "text": "ekmek al"}
     assert _update_text(store, first["id"], "ekmek al") == expected
     assert store.get(first["id"]) == expected
     assert store.list_all() == [second, expected]
@@ -642,12 +625,12 @@ def test_update_text_of_missing_note_returns_none(record_property):
 def test_update_text_does_not_mutate_returned_notes(record_property):
     record_property("wi", "add-note-edit#1.3")
     store = NoteStore()
-    created = store.create("süt al", color="red")
+    created = store.create("süt al")
     note_id = created["id"]
     read = store.get(note_id)
     listed = store.list_all()
     _update_text(store, note_id, "ekmek al")
-    original = {"id": note_id, "text": "süt al", "color": "red"}
+    original = {"id": note_id, "text": "süt al"}
     assert created == original
     assert read == original
     assert listed == [original]
@@ -685,10 +668,10 @@ def test_concurrent_delete_and_update_do_not_restore_notes(clock, record_propert
 def test_patch_route_updates_note_text(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-edit#1.4")
     _serve_clocked_store(clock, monkeypatch)
-    _, note = request_json("POST", "/notes", {"text": "süt al", "color": "blue"})
+    _, note = request_json("POST", "/notes", {"text": "süt al"})
     path = f"/notes/{note['id']}"
-    expected = {"id": note["id"], "text": "ekmek al", "color": "blue"}
-    assert request_json("PATCH", path, {"text": "  ekmek al ", "color": "red"}) == (200, expected)
+    expected = {"id": note["id"], "text": "ekmek al"}
+    assert request_json("PATCH", path, {"text": "  ekmek al "}) == (200, expected)
     assert request_json("GET", path) == (200, expected)
     assert request_json("PATCH", f"/notes/{note['id'] + 1}", {"text": "su"}) == NOT_FOUND
 
@@ -773,7 +756,7 @@ def test_share_token_is_unguessable_and_unique(record_property):
 def test_share_does_not_change_the_note_dict(record_property):
     record_property("wi", "add-note-share-link#1.1")
     store = NoteStore()
-    created = store.create("süt al", color="blue")
+    created = store.create("süt al")
     original = dict(created)
     _share(store, created["id"])
     assert created == original
@@ -782,12 +765,12 @@ def test_share_does_not_change_the_note_dict(record_property):
 def test_share_returns_the_same_token_and_reads_the_note(record_property):
     record_property("wi", "add-note-share-link#1.2")
     store = NoteStore()
-    note_id = store.create("süt al", color="blue")["id"]
+    note_id = store.create("süt al")["id"]
     token, is_new = _share(store, note_id)
     assert is_new is True
     assert _share(store, note_id) == (token, False)
     shared = _get_shared(store, token)
-    assert (shared["text"], shared.get("color")) == ("süt al", "blue")
+    assert shared["text"] == "süt al"
     assert _get_shared(store, "a" * 43) is None
     assert _share(store, note_id + 1) is None
 
@@ -891,15 +874,14 @@ def test_post_share_route(clock, monkeypatch, request_json, record_property):
     assert request_json("POST", f"/notes/{note['id'] + 1}/share") == NOT_FOUND
 
 
-@pytest.mark.parametrize("color", [None, "red"])
-def test_get_shared_route_returns_only_text_and_color(color, clock, monkeypatch, request_json, record_property):
-    record_property("wi", "add-note-share-link#1.5")
+@pytest.mark.parametrize("extra", [{}, {"color": "red"}, {"tags": ["ev"]}], ids=["plain", "color", "tags"])
+def test_get_shared_route_returns_only_text(extra, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "remove-note-color#1.3")
     _serve_clocked_store(clock, monkeypatch)
-    expected = {"text": "süt al"} if color is None else {"text": "süt al", "color": color}
-    _, note = request_json("POST", "/notes", expected)
+    _, note = request_json("POST", "/notes", {"text": "süt al", **extra})
     status, share = request_json("POST", f"/notes/{note['id']}/share")
     assert status == 201
-    assert request_json("GET", share["path"]) == (200, expected)
+    assert request_json("GET", share["path"]) == (200, {"text": "süt al"})
 
 
 def test_get_shared_route_with_unknown_token_returns_404(clock, monkeypatch, request_json, record_property):
@@ -924,9 +906,9 @@ def test_shared_link_expires_with_the_note(clock, monkeypatch, request_json, rec
 def test_sharing_adds_no_field_to_get_and_list(record_property):
     record_property("wi", "add-note-share-link#1.7")
     store = NoteStore()
-    note_id = store.create("süt al", color="blue")["id"]
+    note_id = store.create("süt al")["id"]
     _share(store, note_id)
-    expected = {"id": note_id, "text": "süt al", "color": "blue"}
+    expected = {"id": note_id, "text": "süt al"}
     assert store.get(note_id) == expected
     assert store.list_all() == [expected]
 
@@ -941,7 +923,7 @@ def _unshare(store, note_id):
 def test_unshare_revokes_only_the_token_of_the_given_note(record_property):
     record_property("wi", "add-note-share-link#1.8")
     store = NoteStore()
-    note = store.create("süt al", color="blue")
+    note = store.create("süt al")
     note_id = note["id"]
     original = dict(note)
     other_id = store.create("b")["id"]

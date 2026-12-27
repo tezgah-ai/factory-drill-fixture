@@ -73,7 +73,7 @@ Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayı
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `notes` alanı boş bir listedir
 
-### Requirement: Notlarda arama
+### Requirement: Metinde not arama
 Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları, sabit olanlar önce, her grup en yenisi önce olacak şekilde listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
 
 #### Scenario: AC-notes-020 Yalnızca eşleşen notlar listelenir
@@ -125,12 +125,6 @@ Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde y
 - **WHEN** `q` değeri 1001 karakter olan bir `GET /notes` isteği gönderir
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `notes` alanı boş bir listedir
-
-#### Scenario: AC-notes-028 Arama sonucunda renk korunur, renkte arama yapılmaz
-- **GIVEN** kullanıcı `color` alanı `blue` olan `süt al` notunu oluşturmuş
-- **WHEN** sırayla `q=süt` ve `q=blue` ile `GET /notes` istekleri gönderir
-- **THEN** `q=süt` cevabındaki notun `color` alanı `blue` olur
-- **AND** `q=blue` cevabının `notes` alanı boş bir listedir
 
 #### Scenario: AC-notes-067 Aramada sabit not önde
 - **GIVEN** kullanıcı sırayla, başka hiçbir notta geçmeyen bir ifadeyi taşıyan iki not oluşturmuş ve ilkini sabitlemiş
