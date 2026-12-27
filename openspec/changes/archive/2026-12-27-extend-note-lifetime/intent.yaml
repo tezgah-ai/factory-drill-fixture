@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MATJ5RSDG0NN9V4S8R21NTNC
+issue: 277
+change_id: extend-note-lifetime
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []

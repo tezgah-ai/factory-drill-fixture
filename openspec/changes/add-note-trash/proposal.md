@@ -38,15 +38,17 @@ Yok
 
 - `DELETE /notes/{id}` notu depodan ve paylaşım linkiyle birlikte kalıcı olarak çıkarır: `factory-drill-fixture:services/api/src/app/notes.py:149`
 - `DELETE /notes` bütün notları ve paylaşım linklerini kalıcı olarak siler: `factory-drill-fixture:services/api/src/app/notes.py:156`
-- Oluşturulmasının üzerinden 30 gün geçen not kalıcı olarak silinir: `factory-drill-fixture:services/api/src/app/notes.py:200`
+- Oluşturulmasının üzerinden 90 gün geçen not kalıcı olarak silinir: `factory-drill-fixture:services/api/src/app/notes.py:200`
 - Liste sırası deponun eklenme sırasına dayanır: `factory-drill-fixture:services/api/src/app/notes.py:100`
-- Çöp kutusu ya da geri getirme endpoint'i yoktur: `factory-drill-fixture:services/api/src/app/server.py:134`
+- `GET /notes/export` listedeki bütün notları dosya olarak verir: `factory-drill-fixture:services/api/src/app/server.py:63`
+- Çöp kutusu ya da geri getirme endpoint'i yoktur: `factory-drill-fixture:services/api/src/app/server.py:142`
 
 ### Değişecekler ve eklenecekler
 
 - Tek not silme ve toplu silme notu kalıcı olarak silmek yerine çöp kutusuna taşır; cevapları değişmez.
 - `GET /trash` ve `POST /trash/{id}/restore` eklenir.
 - Silinen notun paylaşım linki bugünkü gibi geçersiz olur ve geri getirmeyle canlanmaz.
+- Çöp kutusundaki notlar listeye, aramaya ve indirilen dosyaya girmez.
 
 ### Etkilenen mevcut acceptance example'ler
 

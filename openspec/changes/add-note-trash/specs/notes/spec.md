@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Çöp kutusu
-Sistem, `DELETE /notes/{id}` ve `DELETE /notes` ile silinen notları çöp kutusuna taşımalı ve `GET /trash` cevabının `notes` listesinde, son silinen önce olacak şekilde, eleman sayısını veren `count` alanıyla döndürmelidir (SHALL). Birlikte silinenlerde en yeni oluşturulan önce gelir. Çöp kutusundaki not, oluşturulmasının üzerinden 30 gün geçince kalıcı olarak silinmelidir (SHALL).
+Sistem, `DELETE /notes/{id}` ve `DELETE /notes` ile silinen notları çöp kutusuna taşımalı ve `GET /trash` cevabının `notes` listesinde, son silinen önce olacak şekilde, eleman sayısını veren `count` alanıyla döndürmelidir (SHALL). Birlikte silinenlerde en yeni oluşturulan önce gelir. Çöp kutusundaki not, oluşturulmasının üzerinden 90 gün (90 × 24 saat) geçince kalıcı olarak silinmelidir (SHALL).
 
 #### Scenario: AC-notes-076 Silinen not çöp kutusunda görünür
 - **GIVEN** kullanıcı bir not oluşturmuş
@@ -20,6 +20,13 @@ Sistem, `DELETE /notes/{id}` ve `DELETE /notes` ile silinen notları çöp kutus
 - **WHEN** `DELETE /notes` isteği gönderip ardından `GET /trash` isteği gönderir
 - **THEN** cevabın `notes` listesinde iki not da yer alır
 - **AND** ikinci oluşturulan not ilkinden önce gelir
+
+#### Scenario: AC-notes-085 Çöp kutusundaki not indirilen dosyada yoktur
+- **GIVEN** kullanıcı `süt al` ve `fatura öde` notlarını oluşturmuş ve `süt al` notunu silmiş
+- **WHEN** `GET /notes/export` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `notes` listesinde `süt al` notu yer almaz
+- **AND** cevabın `notes` listesinde `fatura öde` notu yer alır
 
 ### Requirement: Çöp kutusundan geri getirme
 Sistem, `POST /trash/{id}/restore` isteğinde çöp kutusundaki notu aynı kimlik, metin, etiket ve sabitlikle geri getirmelidir (SHALL). Geri gelen not listede oluşturulma sırasındaki yerini alır ve silinme süresi değişmez. Çöp kutusunda olmayan kimlik için `404` döndürmelidir (SHALL).

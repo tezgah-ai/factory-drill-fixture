@@ -50,7 +50,7 @@ Sistem, metni boş olan bir notu kaydetmemelidir (SHALL).
 - **AND** not oluşturulmaz
 
 ### Requirement: Notları listeleme
-Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları, sabit olanlar önce ve her grup kendi içinde en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 30 gün (30 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
+Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları, sabit olanlar önce ve her grup kendi içinde en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 90 gün (90 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak, sabitlemek ve paylaşmak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş
@@ -444,3 +444,34 @@ Sistem, var olan ve süresi dolmamış bir notu `POST /notes/{id}/pin` isteğiyl
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `pinned` alanı `true` olur
 - **AND** not kimliğiyle okunduğunda `pinned` alanı `true` olur
+
+### Requirement: Bütün notları indirme
+Sistem, `GET /notes/export` isteğinde süresi dolmamış bütün notları `notlar.json` adlı indirilebilir tek bir JSON dosyası olarak vermelidir (SHALL). Dosya, parametresiz `GET /notes` cevabıyla aynı `notes` ve `count` içeriğini taşır. Sorgu parametreleri sonucu daraltmaz. İndirme notları değiştirmez.
+
+#### Scenario: AC-notes-072 Bütün notlar tek dosyada iner
+- **GIVEN** kullanıcı sırayla `ev` etiketli `süt al` ve `fatura öde` notlarını oluşturmuş ve `süt al` notunu sabitlemiş
+- **WHEN** `GET /notes/export` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `Content-Type` header'ı `application/json; charset=utf-8` olur
+- **AND** cevabın `Content-Disposition` header'ı `attachment; filename="notlar.json"` olur
+- **AND** cevabın `notes` ve `count` alanları aynı andaki `GET /notes` cevabındakilerle aynıdır
+
+#### Scenario: AC-notes-073 Hiç not yokken indirme
+- **GIVEN** kayıtlı hiç not yok
+- **WHEN** kullanıcı `GET /notes/export` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `Content-Disposition` header'ı `attachment; filename="notlar.json"` olur
+- **AND** cevabın `notes` alanı boş bir listedir
+- **AND** cevabın `count` alanı `0` olur
+
+#### Scenario: AC-notes-074 Arama ve etiket parametreleri indirmeyi daraltmaz
+- **GIVEN** kullanıcı `ev` etiketli `süt al` notunu ve etiketsiz `fatura öde` notunu oluşturmuş
+- **WHEN** `GET /notes/export?q=süt&tag=ev` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın `notes` listesinde iki not da yer alır
+
+#### Scenario: AC-notes-075 İndirilen dosyada paylaşım linki yoktur
+- **GIVEN** kullanıcı bir not oluşturmuş ve o not için paylaşım linki oluşturmuş
+- **WHEN** `GET /notes/export` isteği gönderir
+- **THEN** cevabın status'ü `200` olur
+- **AND** cevabın gövdesinde paylaşım anahtarı geçmez

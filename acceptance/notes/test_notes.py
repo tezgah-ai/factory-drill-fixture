@@ -741,3 +741,59 @@ def test_AC_notes_068_pinned_note_first_in_tag_list(api, record_property):
     _pin_note(api, first["id"])
     ids = _listed_ids(api, "/notes?" + urlencode({"tag": tag}))
     assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-068/1
+
+
+def _export(api, query=""):
+    """-> (status, header'lar, ham gövde metni). `api.call` header'ları vermediği için doğrudan istek atılır."""
+    url = f"{api.base_url}/notes/export" + (f"?{query}" if query else "")
+    try:
+        with urllib.request.urlopen(url, timeout=10) as response:
+            return response.status, response.headers, response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers, error.read().decode("utf-8")
+
+
+def test_AC_notes_072_all_notes_are_exported(api, record_property):
+    record_property("wi", "AC-notes-072")
+    milk = _create_exact_note(api, "süt al", tags=["ev"])
+    _create_exact_note(api, "fatura öde")
+    _pin_note(api, milk["id"])
+    status, headers, raw = _export(api)
+    listing_status, listing = api.get("/notes")
+    assert listing_status == 200
+    assert status == 200  # AC-notes-072/1
+    assert headers.get("Content-Type") == "application/json; charset=utf-8"  # AC-notes-072/2
+    assert headers.get("Content-Disposition") == 'attachment; filename="notlar.json"'  # AC-notes-072/3
+    body = json.loads(raw)
+    assert (body.get("notes"), body.get("count")) == (listing["notes"], listing["count"])  # AC-notes-072/4
+
+
+def test_AC_notes_073_export_without_notes(api, record_property):
+    record_property("wi", "AC-notes-073")
+    _delete_all_notes(api)
+    status, headers, raw = _export(api)
+    assert status == 200  # AC-notes-073/1
+    assert headers.get("Content-Disposition") == 'attachment; filename="notlar.json"'  # AC-notes-073/2
+    body = json.loads(raw)
+    assert body.get("notes") == []  # AC-notes-073/3
+    assert body.get("count") == 0  # AC-notes-073/4
+
+
+def test_AC_notes_074_query_parameters_do_not_narrow_export(api, record_property):
+    record_property("wi", "AC-notes-074")
+    milk = _create_exact_note(api, "süt al", tags=["ev"])
+    bill = _create_exact_note(api, "fatura öde")
+    status, _, raw = _export(api, urlencode({"q": "süt", "tag": "ev"}))
+    assert status == 200  # AC-notes-074/1
+    assert {milk["id"], bill["id"]} <= {note["id"] for note in json.loads(raw)["notes"]}  # AC-notes-074/2
+
+
+def test_AC_notes_075_export_has_no_share_link(api, record_property):
+    record_property("wi", "AC-notes-075")
+    note = _create_note(api, "paylaşılıp indirilecek")
+    status, share = api.call("POST", f"/notes/{note['id']}/share")
+    assert status == 201
+    token = share["path"].rsplit("/", 1)[-1]
+    status, _, raw = _export(api)
+    assert status == 200  # AC-notes-075/1
+    assert token not in raw  # AC-notes-075/2
