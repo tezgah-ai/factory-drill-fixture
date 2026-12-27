@@ -746,6 +746,7 @@ def test_patch_of_expired_note_returns_404(clock, monkeypatch, request_json, rec
     assert request_json("PATCH", f"/notes/{note['id']}", {"text": "b"}) == NOT_FOUND
 
 
+<<<<<<< HEAD
 def _share(store, note_id):
     """-> (anahtar, yeni mi) ya da not yoksa None. İşlem yokken test error değil failure verir."""
     if not hasattr(store, "share"):
@@ -993,3 +994,150 @@ def test_delete_share_route(clock, monkeypatch, request_json, record_property):
     assert request_json("DELETE", f"/notes/{note['id'] + 1}/share") == NOT_FOUND
     clock.now += 30 * DAY
     assert request_json("DELETE", path) == NOT_FOUND
+=======
+TAGS_TYPE_ERROR = "Etiketler boş olmayan metinlerden oluşan bir liste olmalı"
+TAG_LENGTH_ERROR = "Etiket en fazla 30 karakter olabilir"
+TAG_COUNT_ERROR = "Bir notta en fazla 10 etiket olabilir"
+
+
+def test_create_stores_cleaned_tags(record_property):
+    record_property("wi", "add-note-tags#1.1")
+    store = NoteStore()
+    note = store.create("a", tags=[" İş ", "iş", "ev", "IŞ", "EV\t"])
+    assert note == {"id": note["id"], "text": "a", "tags": ["İş", "ev"]}
+    assert store.get(note["id"]) == note
+    assert store.list_all() == [note]
+
+
+def test_note_without_tags_has_no_tags_field(record_property):
+    record_property("wi", "add-note-tags#1.1")
+    store = NoteStore()
+    assert store.create("a", tags=None) == {"id": 1, "text": "a"}
+    assert store.create("b", tags=[]) == {"id": 2, "text": "b"}
+    assert store.create("c") == {"id": 3, "text": "c"}
+
+
+@pytest.mark.parametrize(
+    "tags, message",
+    [
+        ("iş", TAGS_TYPE_ERROR),
+        ("", TAGS_TYPE_ERROR),
+        (5, TAGS_TYPE_ERROR),
+        (0, TAGS_TYPE_ERROR),
+        (False, TAGS_TYPE_ERROR),
+        ({}, TAGS_TYPE_ERROR),
+        ([5], TAGS_TYPE_ERROR),
+        ([None], TAGS_TYPE_ERROR),
+        ([""], TAGS_TYPE_ERROR),
+        (["ev", "   "], TAGS_TYPE_ERROR),
+        (["a" * 31], TAG_LENGTH_ERROR),
+        ([str(number) for number in range(11)], TAG_COUNT_ERROR),
+    ],
+)
+def test_invalid_tags_are_rejected(tags, message, record_property):
+    record_property("wi", "add-note-tags#1.1")
+    # Import burada: hata sınıfı henüz yokken dosyadaki öteki testler çalışmaya devam eder.
+    from app.notes import InvalidTags
+
+    store = NoteStore()
+    with pytest.raises(InvalidTags) as error:
+        store.create("a", tags=tags)
+    assert str(error.value) == message
+    assert store.list_all() == []
+
+
+def test_tag_limits_apply_after_stripping_and_deduplication(record_property):
+    record_property("wi", "add-note-tags#1.1")
+    store = NoteStore()
+    long_tag = "ş" * 30
+    assert store.create("a", tags=[f"  {long_tag}  "])["tags"] == [long_tag]
+    tags = [str(number) for number in range(10)]
+    assert store.create("b", tags=[*tags, " 0 "])["tags"] == tags
+
+
+def test_update_text_keeps_tags(record_property):
+    record_property("wi", "add-note-tags#1.1")
+    store = NoteStore()
+    note_id = store.create("süt al", tags=["ev"])["id"]
+    expected = {"id": note_id, "text": "ekmek al", "tags": ["ev"]}
+    assert store.update_text(note_id, "ekmek al") == expected
+    assert store.get(note_id) == expected
+
+
+def test_post_note_with_tags(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-tags#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    status, note = request_json("POST", "/notes", {"text": "a", "tags": [" iş ", "acil"]})
+    assert (status, note.get("tags")) == (201, ["iş", "acil"])
+    assert request_json("GET", f"/notes/{note['id']}") == (200, note)
+
+
+@pytest.mark.parametrize(
+    "tags, message",
+    [
+        ("iş", TAGS_TYPE_ERROR),
+        (["a" * 31], TAG_LENGTH_ERROR),
+        ([str(number) for number in range(11)], TAG_COUNT_ERROR),
+    ],
+)
+def test_post_invalid_tags_returns_400(tags, message, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-tags#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    assert request_json("POST", "/notes", {"text": "a", "tags": tags}) == (400, {"error": message})
+    assert request_json("GET", "/notes") == (200, {"notes": [], "count": 0})
+
+
+def _filter_by_tag(store, tag):
+    """Depoda etikete göre filtre. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "filter_by_tag"):
+        pytest.fail("NoteStore henüz `filter_by_tag` metodunu sunmuyor")
+    return store.filter_by_tag(tag)
+
+
+def test_filter_by_tag_matches_whole_tag_in_creation_order(record_property):
+    record_property("wi", "add-note-tags#1.3")
+    store = NoteStore()
+    first = store.create("a", tags=["İş", "ev"])
+    store.create("iş")
+    store.create("b", tags=["evrak"])
+    second = store.create("c", tags=["iş"])
+    assert _filter_by_tag(store, "  ış ") == [first, second]
+    assert _filter_by_tag(store, "ev") == [first]
+    assert _filter_by_tag(store, "evr") == []
+
+
+@pytest.mark.parametrize(
+    "params, expected",
+    [
+        ({"tag": " EV "}, [0, 1]),
+        ({"tag": "ev", "q": "süt"}, [0]),
+        ({"tag": "yok"}, []),
+        ({"tag": ""}, [0, 1, 2]),
+        ({"tag": "   "}, [0, 1, 2]),
+        ({"tag": "  ", "q": "süt"}, [0, 2]),
+    ],
+)
+def test_get_notes_filters_by_tag(params, expected, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-tags#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    created = [
+        request_json("POST", "/notes", {"text": text, "tags": [tag]})[1]
+        for text, tag in (("süt al", "ev"), ("fatura öde", "ev"), ("süt raporu", "iş"))
+    ]
+    notes = [created[index] for index in expected]
+    assert request_json("GET", "/notes?" + urlencode(params)) == (200, {"notes": notes, "count": len(notes)})
+
+
+def test_tag_filter_omits_expired_note(clock, record_property):
+    record_property("wi", "add-note-tags#1.5")
+    store = _clocked_store(clock)
+    created_at = clock.now
+    store.create("eski", tags=["ev"])
+    clock.now += 10 * DAY
+    new = store.create("yeni", tags=["ev"])
+    clock.now += 20 * DAY
+    assert _filter_by_tag(store, "ev") == [new]
+    # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
+    clock.now = created_at
+    assert _filter_by_tag(store, "ev") == [new]
+>>>>>>> origin/main

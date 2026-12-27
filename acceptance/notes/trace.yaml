@@ -594,3 +594,182 @@ scenarios:
         kind: positive
         test: test_AC_notes_046_edit_with_unparseable_body
         file: acceptance/notes/test_notes.py
+  AC-notes-047:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_047_create_and_read_tagged_note
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_047_create_and_read_tagged_note
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_047_create_and_read_tagged_note
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: positive
+        test: test_AC_notes_047_create_and_read_tagged_note
+        file: acceptance/notes/test_notes.py
+  AC-notes-048:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_048_note_without_tags
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_048_note_without_tags
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_048_note_without_tags
+        file: acceptance/notes/test_notes.py
+  AC-notes-049:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_049_tags_are_stripped_and_deduplicated
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_049_tags_are_stripped_and_deduplicated
+        file: acceptance/notes/test_notes.py
+  AC-notes-050:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_050_invalid_tags_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_050_invalid_tags_rejected
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_050_invalid_tags_rejected
+        file: acceptance/notes/test_notes.py
+  AC-notes-051:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_051_tags_at_the_limit_accepted
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_051_tags_at_the_limit_accepted
+        file: acceptance/notes/test_notes.py
+  AC-notes-052:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_052_tag_longer_than_30_characters
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_052_tag_longer_than_30_characters
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_052_tag_longer_than_30_characters
+        file: acceptance/notes/test_notes.py
+  AC-notes-053:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_053_more_than_10_tags
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_053_more_than_10_tags
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: negative
+        test: test_AC_notes_053_more_than_10_tags
+        file: acceptance/notes/test_notes.py
+  AC-notes-054:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_054_only_tagged_notes_are_listed
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_054_only_tagged_notes_are_listed
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_054_only_tagged_notes_are_listed
+        file: acceptance/notes/test_notes.py
+  AC-notes-055:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_055_tag_case_and_surrounding_whitespace
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_055_tag_case_and_surrounding_whitespace
+        file: acceptance/notes/test_notes.py
+  AC-notes-056:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_056_only_the_whole_tag_matches
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_056_only_the_whole_tag_matches
+        file: acceptance/notes/test_notes.py
+  AC-notes-057:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_057_tag_and_query_together
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_057_tag_and_query_together
+        file: acceptance/notes/test_notes.py
+  AC-notes-058:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_058_blank_tag_lists_all_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_058_blank_tag_lists_all_notes
+        file: acceptance/notes/test_notes.py
+  AC-notes-059:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_059_edit_keeps_tags
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_059_edit_keeps_tags
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_059_edit_keeps_tags
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: positive
+        test: test_AC_notes_059_edit_keeps_tags
+        file: acceptance/notes/test_notes.py
