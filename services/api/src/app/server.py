@@ -2,6 +2,7 @@
 
 Yeni endpoint eklemek için ROUTES listesine (method, regex, handler) eklenir.
 Handler imzası: handler(match, body: dict | None, query: Query) -> (status, dict | None)
+Ek cevap header'ı gerekiyorsa üçüncü eleman olarak {ad: değer} sözlüğü döndürülür.
 """
 from __future__ import annotations
 
@@ -57,6 +58,13 @@ def list_notes(match, body, query):
     if tag.strip():
         notes = [note for note in notes if has_tag(note, tag)]
     return 200, {"notes": notes, "count": len(notes)}
+
+
+def export_notes(match, body, query):
+    # Sorgu parametreleri indirmeyi daraltmaz; depoya tek kez bakılır.
+    notes = STORE.list_all()
+    headers = {"Content-Disposition": 'attachment; filename="notlar.json"'}
+    return 200, {"notes": notes, "count": len(notes)}, headers
 
 
 def update_note(match, body, query):
@@ -137,6 +145,7 @@ ROUTES = [
     ("POST", re.compile(r"^/notes$"), create_note),
     ("GET", re.compile(r"^/notes/(\d+)$"), get_note),
     ("GET", re.compile(r"^/notes$"), list_notes),
+    ("GET", re.compile(r"^/notes/export$"), export_notes),
     ("PATCH", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
     ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
@@ -161,11 +170,11 @@ class Handler(BaseHTTPRequestHandler):
         for m, pattern, handler in ROUTES:
             match = pattern.match(url.path)
             if match and m == method:
-                status, payload = handler(match, body, Query(url.query))
-                return self._send(status, payload)
+                status, payload, *headers = handler(match, body, Query(url.query))
+                return self._send(status, payload, *headers)
         self._send(404, {"error": "Bulunamadı"})
 
-    def _send(self, status: int, payload: dict | None) -> None:
+    def _send(self, status: int, payload: dict | None, headers: dict[str, str] | None = None) -> None:
         self.send_response(status)
         if status == 204:  # 204 cevabının gövdesi olmaz
             self.end_headers()
@@ -173,6 +182,8 @@ class Handler(BaseHTTPRequestHandler):
         data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(data)))
+        for name, value in (headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(data)
 
