@@ -58,5 +58,4 @@ Yok
 
 ## Davranış değişiklikleri
 
-- `Not silme`: bugün silinen not geri getirilemez → bu işten sonra çöp kutusuna taşınır ve geri getirilebilir.
 - `Bütün notları silme`: bugün notlar geri getirilemez biçimde silinir → bu işten sonra çöp kutusuna taşınır ve geri getirilebilir.
