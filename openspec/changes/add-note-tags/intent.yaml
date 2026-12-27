@@ -1,0 +1,10 @@
+schema: factory/intent@1
+work_item: WI-01MATC5SCGFNVXFEVFCCFMVZSD
+issue: 242
+change_id: add-note-tags
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes: []
+nondeterministic: []
+open_questions: []
