@@ -61,6 +61,6 @@ Yok
 
 ## Davranış değişiklikleri
 
-- Notları listeleme: bugün bütün notlar en eskiden en yeniye sıralanır → bu işten sonra sabit notlar önce gelir, her grup kendi içinde en eskiden en yeniye sıralanır.
-- Notlarda arama: bugün eşleşen notlar oluşturulma sırasıyla gelir → bu işten sonra eşleşenlerin sabit olanları önce gelir.
-- Etikete göre bulma: bugün etiketi taşıyan notlar oluşturulma sırasıyla gelir → bu işten sonra bunların sabit olanları önce gelir.
+- `Notları listeleme`: bugün bütün notlar en eskiden en yeniye sıralanır → bu işten sonra sabit notlar önce gelir, her grup kendi içinde en eskiden en yeniye sıralanır.
+- `Notlarda arama`: bugün eşleşen notlar oluşturulma sırasıyla gelir → bu işten sonra eşleşenlerin sabit olanları önce gelir, her grup oluşturulma sırasıyla listelenir.
+- `Etikete göre bulma`: bugün etiketi taşıyan notlar oluşturulma sırasıyla gelir → bu işten sonra bunların sabit olanları önce gelir, her grup oluşturulma sırasıyla listelenir.
