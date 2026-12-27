@@ -647,6 +647,137 @@ scenarios:
         kind: positive
         test: test_AC_notes_059_edit_keeps_tags
         file: acceptance/notes/test_notes.py
+  AC-notes-060:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_060_pin_note
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_060_pin_note
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_060_pin_note
+        file: acceptance/notes/test_notes.py
+  AC-notes-061:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_061_pinned_note_is_listed_first
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_061_pinned_note_is_listed_first
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_061_pinned_note_is_listed_first
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: negative
+        test: test_AC_notes_061_pinned_note_is_listed_first
+        file: acceptance/notes/test_notes.py
+      - line: 5
+        kind: positive
+        test: test_AC_notes_061_pinned_note_is_listed_first
+        file: acceptance/notes/test_notes.py
+  AC-notes-062:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_062_several_pinned_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_062_several_pinned_notes
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_062_several_pinned_notes
+        file: acceptance/notes/test_notes.py
+  AC-notes-063:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_063_unpin_note
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_063_unpin_note
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_063_unpin_note
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: negative
+        test: test_AC_notes_063_unpin_note
+        file: acceptance/notes/test_notes.py
+  AC-notes-064:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_064_repeated_pin_and_unpin
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_064_repeated_pin_and_unpin
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_064_repeated_pin_and_unpin
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: positive
+        test: test_AC_notes_064_repeated_pin_and_unpin
+        file: acceptance/notes/test_notes.py
+  AC-notes-065:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_065_pin_missing_note
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_065_pin_missing_note
+        file: acceptance/notes/test_notes.py
+  AC-notes-066:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_066_edit_keeps_pin
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_066_edit_keeps_pin
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_066_edit_keeps_pin
+        file: acceptance/notes/test_notes.py
+  AC-notes-067:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_067_pinned_note_first_in_search
+        file: acceptance/notes/test_notes.py
+  AC-notes-068:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_068_pinned_note_first_in_tag_list
+        file: acceptance/notes/test_notes.py
   AC-notes-069:
     level: api
     then:

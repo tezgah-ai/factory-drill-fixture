@@ -83,6 +83,17 @@ def delete_all_notes(match, body, query):
     return 204, None
 
 
+def pin_note(match, body, query):
+    note = STORE.pin(int(match.group(1)))
+    return (200, note) if note else (404, {"error": "Not bulunamadı"})
+
+
+def unpin_note(match, body, query):
+    if STORE.unpin(int(match.group(1))):
+        return 204, None
+    return 404, {"error": "Not bulunamadı"}
+
+
 def share_note(match, body, query):
     shared = STORE.share(int(match.group(1)))
     if shared is None:
@@ -129,6 +140,8 @@ ROUTES = [
     ("PATCH", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
     ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
+    ("POST", re.compile(r"^/notes/(\d+)/pin$"), pin_note),
+    ("DELETE", re.compile(r"^/notes/(\d+)/pin$"), unpin_note),
     ("POST", re.compile(r"^/notes/(\d+)/share$"), share_note),
     ("DELETE", re.compile(r"^/notes/(\d+)/share$"), unshare_note),
     ("GET", re.compile(r"^/shared/([^/]+)$"), get_shared_note),
