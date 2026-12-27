@@ -10,7 +10,6 @@ from collections.abc import Callable
 
 MAX_TEXT_LENGTH = 1000
 NOTE_TTL_SECONDS = 30 * 24 * 60 * 60
-COLORS = ("yellow", "blue", "green", "red")
 MAX_TAG_LENGTH = 30
 MAX_TAGS = 10
 _I_VARIANTS = str.maketrans("İIı", "iii")
@@ -27,10 +26,6 @@ class EmptyNote(ValueError):
 
 
 class NoteTooLong(ValueError):
-    pass
-
-
-class InvalidColor(ValueError):
     pass
 
 
@@ -81,18 +76,12 @@ class NoteStore:
         self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
-    def create(self, text: str, color: str | None = None, tags: list[str] | None = None) -> dict:
+    def create(self, text: str, tags: list[str] | None = None) -> dict:
         text = _clean_text(text)
-        if color is not None:
-            if not isinstance(color, str) or color.lower() not in COLORS:
-                raise InvalidColor("Renk yellow, blue, green ya da red olmalı")
-            color = color.lower()
         tags = _clean_tags(tags)
         with self._lock:
             self._purge_expired()
             note = {"id": next(self._ids), "text": text}
-            if color is not None:
-                note["color"] = color
             if tags:
                 note["tags"] = tags
             self._notes[note["id"]] = note
