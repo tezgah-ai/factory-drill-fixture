@@ -47,6 +47,7 @@ Yok
 - `POST /notes`: geçersiz renkle gelen istek bugün `400` alıyor, bundan sonra `201` alır (değişir).
 - `GET /notes`, `GET /notes/{id}`, `PATCH /notes/{id}` ve `GET /shared/{token}` cevaplarında `color` olmaz (değişir).
 - Renk doğrulaması ve renk hata mesajı koddan kalkar.
+- `Not oluşturma ve okuma` gereksiniminin cümlesinden `color` koşulu çıkar.
 
 ### Etkilenen mevcut acceptance example'ler
 
@@ -70,17 +71,16 @@ Yok
 
 ## Davranış değişiklikleri
 
-- `AC-notes-012`: bugün renkli not oluşturulup renkle okunuyor → kaldırılıyor; renk özelliği kalkıyor.
-- `AC-notes-013`: bugün listede notun rengi görünüyor → kaldırılıyor; renk özelliği kalkıyor.
-- `AC-notes-014`: bugün dört renk kabul edilip döndürülüyor → kaldırılıyor; renk özelliği kalkıyor.
-- `AC-notes-015`: bugün büyük harfli renk küçük harfle dönüyor → kaldırılıyor; renk özelliği kalkıyor.
-- `AC-notes-016`: bugün renksiz notun cevabında `color` yok → kaldırılıyor; artık bütün notlar renksiz (`AC-notes-069`).
-- `AC-notes-017`: bugün `null` renk renksiz not oluşturuyor → kaldırılıyor; her değer yok sayılıyor (`AC-notes-070`).
-- `AC-notes-018`: bugün listede olmayan renk `400` alıyor → kaldırılıyor; istek `201` alır (`AC-notes-070`).
-- `AC-notes-019`: bugün metin olmayan ya da boş renk `400` alıyor → kaldırılıyor; istek `201` alır (`AC-notes-070`).
-- `AC-notes-028`: bugün arama sonucunda renk korunuyor → kaldırılıyor; korunacak renk kalmıyor.
-- `AC-notes-034`: bugün toplu silme örneğinde notlardan biri renkli → bu işten sonra iki sıradan notla yapılır; silme davranışı aynı.
-- `AC-notes-041`: bugün düzenleme notun rengini koruyor → kaldırılıyor; düzenleme cevabında renk yok (`AC-notes-071`).
+- `AC-notes-012`: bugün renkli not oluşturulup rengiyle okunuyor → bu işten sonra senaryo kaldırılıyor, çünkü renk özelliği kalkıyor.
+- `AC-notes-013`: bugün listede notun rengi görünüyor → bu işten sonra senaryo kaldırılıyor, çünkü renk özelliği kalkıyor.
+- `AC-notes-014`: bugün dört renk kabul edilip döndürülüyor → bu işten sonra senaryo kaldırılıyor; istek `201` alır ama cevapta renk olmaz.
+- `AC-notes-015`: bugün büyük harfli renk küçük harfle dönüyor → bu işten sonra senaryo kaldırılıyor; cevapta renk olmaz.
+- `AC-notes-016`: bugün renksiz notun cevabında `color` yok → bu işten sonra senaryo kaldırılıyor, çünkü hiçbir notun cevabında `color` olmaz (`AC-notes-069`).
+- `AC-notes-017`: bugün `null` renk renksiz not oluşturuyor → bu işten sonra senaryo kaldırılıyor; `null` dahil her değer yok sayılır (`AC-notes-070`).
+- `AC-notes-018`: bugün listede olmayan renk `400` alıyor → bu işten sonra senaryo kaldırılıyor; istek `201` alır (`AC-notes-070`).
+- `AC-notes-019`: bugün metin olmayan ya da boş renk `400` alıyor → bu işten sonra senaryo kaldırılıyor; istek `201` alır (`AC-notes-070`).
+- `AC-notes-028`: bugün arama sonucunda renk korunuyor ve renkte arama yapılmıyor → bu işten sonra senaryo kaldırılıyor, çünkü aranacak ya da korunacak renk kalmıyor.
+- `AC-notes-034`: bugün toplu silme örneğinde notlardan biri renkli → bu işten sonra örnek iki sıradan notla yapılır; silme davranışı aynı kalır.
+- `AC-notes-041`: bugün düzenleme notun rengini koruyup döndürüyor → bu işten sonra senaryo kaldırılıyor; düzenleme cevabında renk olmaz (`AC-notes-071`).
 - `AC-sharing-005`: bugün linkten `text` ve `color` dönüyor → bu işten sonra yalnızca `text` döner.
-- `AC-sharing-006`: bugün renksiz notun linkinde `color` yok → kaldırılıyor; `AC-sharing-005` bunu kapsıyor.
-- Not oluşturma ve okuma: bugün kayıt `color` ve `tags` alanlarının geçerli olmasına bağlı → bu işten sonra yalnızca `tags` alanına bağlı.
+- `AC-sharing-006`: bugün renksiz notun linkinde `color` yok → bu işten sonra senaryo kaldırılıyor, çünkü `AC-sharing-005` hiçbir linkte renk olmadığını kapsıyor.
