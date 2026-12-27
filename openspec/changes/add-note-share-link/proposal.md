@@ -39,9 +39,9 @@ Yok
 
 ### Mevcut durum
 
-- Bir notu numarasını bilen herkes okuyabiliyor: `factory-drill-fixture:services/api/src/app/server.py:40`
-- Notların listesi herkese açık: `factory-drill-fixture:services/api/src/app/server.py:45`
-- Paylaşım endpoint'i yok; tanımsız adresler `404` ve `Bulunamadı` döner: `factory-drill-fixture:services/api/src/app/server.py:113`
+- Bir notu numarasını bilen herkes okuyabiliyor: `factory-drill-fixture:services/api/src/app/server.py:47`
+- Notların listesi herkese açık: `factory-drill-fixture:services/api/src/app/server.py:52`
+- Paylaşım endpoint'i yok; tanımsız adresler `404` ve `Bulunamadı` döner: `factory-drill-fixture:services/api/src/app/server.py:124`
 - Notlar bellekte tutuluyor: `factory-drill-fixture:services/api/src/app/notes.py:47`
 - Silinen notların kimliği yeniden kullanılmıyor: `AC-notes-007`
 - Süresi dolan notlar depodan siliniyor: `factory-drill-fixture:services/api/src/app/notes.py:107`
