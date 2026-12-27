@@ -4,7 +4,7 @@ Kullanıcı bir notunu, tahmin edilemeyen ve yalnızca o notu okumaya yarayan bi
 ## ADDED Requirements
 
 ### Requirement: Paylaşım linki oluşturma
-Sistem, var olan ve süresi dolmamış bir not için `POST /notes/{id}/share` isteğinde, `path` alanında tahmin edilemeyen bir `/shared/{token}` adresi vermelidir (SHALL). Aynı not için istek tekrarlandığında aynı adresi döndürmelidir (SHALL).
+Sistem, var olan ve süresi dolmamış bir not için `POST /notes/{id}/share` isteğinde, `path` alanında tahmin edilemeyen bir `/shared/{token}` adresi vermelidir (SHALL). Link iptal edilmedikçe, aynı not için tekrarlanan istek aynı adresi döndürmelidir (SHALL).
 
 #### Scenario: AC-sharing-001 Paylaşım linki oluşturma
 - **GIVEN** kullanıcı bir not oluşturmuş
@@ -69,3 +69,40 @@ Sistem, geçerli bir paylaşım adresine gelen `GET` isteğinde yalnızca o notu
 - **WHEN** paylaşım adresine `text` alanı `ekmek al` olan bir `PATCH` isteği ve ardından bir `DELETE` isteği gönderilir
 - **THEN** iki isteğin de status'ü `404` olur
 - **AND** paylaşım adresine gönderilen `GET` cevabının `text` alanı `süt al` olur
+
+### Requirement: Paylaşım linkini iptal etme
+Sistem, var olan ve süresi dolmamış bir not için `DELETE /notes/{id}/share` isteğinde o notun paylaşım linkini kalıcı olarak geçersiz kılmalı (SHALL), notu silmemelidir (SHALL NOT). İptalden sonra yapılan paylaşım yeni bir adres vermelidir (SHALL).
+
+#### Scenario: AC-sharing-011 Paylaşım linkini iptal etme
+- **GIVEN** kullanıcı `süt al` notu için paylaşım linki oluşturmuş
+- **WHEN** o not için `DELETE /notes/{id}/share` isteği gönderir
+- **THEN** cevabın status'ü `204` olur
+- **AND** cevabın gövdesi boştur
+- **AND** eski paylaşım adresine gönderilen `GET` isteğinin status'ü `404` olur
+- **AND** o `GET` cevabının `error` alanı `Not bulunamadı` olur
+- **AND** not `GET /notes/{id}` ile `süt al` metniyle okunmaya devam eder
+
+#### Scenario: AC-sharing-012 İptalden sonra yeniden paylaşma
+- **GIVEN** kullanıcı bir notun paylaşım linkini oluşturmuş ve iptal etmiş
+- **WHEN** aynı not için `POST /notes/{id}/share` isteği gönderir
+- **THEN** cevabın status'ü `201` olur
+- **AND** cevabın `path` alanı iptal edilen adresten farklıdır
+- **AND** yeni adrese gönderilen `GET` isteğinin status'ü `200` olur
+- **AND** iptal edilen adrese gönderilen `GET` isteğinin status'ü `404` olur
+
+#### Scenario: AC-sharing-013 Etkin linki olmayan notta iptal
+- **GIVEN** kullanıcının biri hiç paylaşılmamış, diğeri paylaşılıp linki iptal edilmiş iki notu var
+- **WHEN** iki not için de `DELETE /notes/{id}/share` isteği gönderir
+- **THEN** iki isteğin de status'ü `204` olur
+- **AND** iki not da `GET /notes` listesinde yer almaya devam eder
+
+#### Scenario: AC-sharing-014 Olmayan ya da silinmiş notun linkini iptal etme
+- **GIVEN** verilen kimlikte bir not yok, çünkü hiç oluşturulmamış ya da daha önce silinmiş
+- **WHEN** kullanıcı o kimlik için `DELETE /notes/{id}/share` isteği gönderir
+- **THEN** cevabın status'ü `404` olur
+- **AND** cevabın `error` alanı `Not bulunamadı` olur
+
+#### Scenario: AC-sharing-015 İptal diğer notların linkini etkilemez
+- **GIVEN** kullanıcı iki not için de paylaşım linki oluşturmuş
+- **WHEN** birinci not için `DELETE /notes/{id}/share` isteği gönderir
+- **THEN** ikinci notun paylaşım adresine gönderilen `GET` isteğinin status'ü `200` olur

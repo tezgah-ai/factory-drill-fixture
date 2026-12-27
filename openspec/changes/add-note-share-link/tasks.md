@@ -7,3 +7,5 @@
 - [ ] 1.5 `GET /shared/{token}` endpoint'ini ekle: yalnızca `text` ve varsa `color` döndür; anahtar geçersizse `404` ve `Not bulunamadı`.
 - [ ] 1.6 Unit test yaz: süresi dolan notun linki `404` verir ve paylaşım süresi 30 günü uzatmaz (sahte saatle).
 - [ ] 1.7 Unit test yaz: paylaşımdan sonra `get` ve `list_all` cevaplarında yeni alan yoktur.
+- [ ] 1.8 `NoteStore`'a paylaşım anahtarını iptal etmeyi ekle: depo kilidi altında, süresi dolanları temizledikten sonra yalnızca anahtarı sil; not ve 30 günlük süresi değişmesin.
+- [ ] 1.9 `DELETE /notes/{id}/share` endpoint'ini ekle: not varsa etkin link olsun olmasın `204`, not yoksa `404` ve `Not bulunamadı`.
