@@ -10,6 +10,8 @@ from collections.abc import Callable
 MAX_TEXT_LENGTH = 1000
 NOTE_TTL_SECONDS = 30 * 24 * 60 * 60
 COLORS = ("yellow", "blue", "green", "red")
+MAX_TAG_LENGTH = 30
+MAX_TAGS = 10
 _I_VARIANTS = str.maketrans("İIı", "iii")
 
 
@@ -31,6 +33,32 @@ class InvalidColor(ValueError):
     pass
 
 
+class InvalidTags(ValueError):
+    pass
+
+
+def has_tag(note: dict, tag: str) -> bool:
+    """Notun, ifadenin tamamıyla eşleşen bir etiketi var mı."""
+    needle = _fold(tag.strip())
+    return any(_fold(own) == needle for own in note.get("tags", ()))
+
+
+def _clean_tags(tags: list[str] | None) -> list[str]:
+    """Kırpılmış ve yinelenenleri atılmış etiketleri verir; etiket yoksa boş liste."""
+    if tags is None:
+        return []
+    if not isinstance(tags, list) or not all(isinstance(tag, str) and tag.strip() for tag in tags):
+        raise InvalidTags("Etiketler boş olmayan metinlerden oluşan bir liste olmalı")
+    unique: dict[str, str] = {}
+    for tag in (tag.strip() for tag in tags):
+        if len(tag) > MAX_TAG_LENGTH:
+            raise InvalidTags(f"Etiket en fazla {MAX_TAG_LENGTH} karakter olabilir")
+        unique.setdefault(_fold(tag), tag)
+    if len(unique) > MAX_TAGS:
+        raise InvalidTags(f"Bir notta en fazla {MAX_TAGS} etiket olabilir")
+    return list(unique.values())
+
+
 def _clean_text(text: str) -> str:
     """Oluşturma ve düzenlemenin ortak metin kuralları; kırpılmış metni verir."""
     if not isinstance(text, str) or not text.strip():
@@ -49,17 +77,20 @@ class NoteStore:
         self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
-    def create(self, text: str, color: str | None = None) -> dict:
+    def create(self, text: str, color: str | None = None, tags: list[str] | None = None) -> dict:
         text = _clean_text(text)
         if color is not None:
             if not isinstance(color, str) or color.lower() not in COLORS:
                 raise InvalidColor("Renk yellow, blue, green ya da red olmalı")
             color = color.lower()
+        tags = _clean_tags(tags)
         with self._lock:
             self._purge_expired()
             note = {"id": next(self._ids), "text": text}
             if color is not None:
                 note["color"] = color
+            if tags:
+                note["tags"] = tags
             self._notes[note["id"]] = note
             self._created_at[note["id"]] = self._clock()
         return note
@@ -78,6 +109,10 @@ class NoteStore:
         """Metninde ifade geçen notları oluşturulma sırasıyla verir."""
         needle = _fold(query.strip())
         return [note for note in self.list_all() if needle in _fold(note["text"])]
+
+    def filter_by_tag(self, tag: str) -> list[dict]:
+        """Verilen etiketi taşıyan notları oluşturulma sırasıyla verir."""
+        return [note for note in self.list_all() if has_tag(note, tag)]
 
     def update_text(self, note_id: int, text: str) -> dict | None:
         """Notun metnini değiştirir; not yoksa None döner. Oluşturulma zamanı değişmez."""

@@ -528,3 +528,149 @@ def test_AC_notes_046_edit_with_unparseable_body(api, record_property):
     assert status == 400  # AC-notes-046/1
     assert body.get("error") == "Geçersiz JSON"  # AC-notes-046/2
     assert _read_note(api, note["id"])["text"] == "süt al"  # AC-notes-046/3
+
+
+def _unique_tag():
+    """Ortam paylaşıldığı için başka hiçbir notta olmayan bir etiket."""
+    return f"etiket-{uuid.uuid4().hex[:8]}"
+
+
+def _post_tagged_note(api, tags):
+    """-> (status, cevap gövdesi, gönderilen metin)"""
+    text = f"etiketli not {uuid.uuid4().hex[:8]}"
+    status, body = api.post("/notes", {"text": text, "tags": tags})
+    return status, body or {}, text
+
+
+def _by_tag(api, tag, **params):
+    """-> (status, cevap gövdesi)"""
+    return api.get("/notes?" + urlencode({"tag": tag, **params}))
+
+
+def test_AC_notes_047_create_and_read_tagged_note(api, record_property):
+    record_property("wi", "AC-notes-047")
+    status, created, _ = _post_tagged_note(api, ["iş", "acil"])
+    assert status == 201  # AC-notes-047/1
+    assert created.get("tags") == ["iş", "acil"]  # AC-notes-047/2
+    assert _read_note(api, created["id"]).get("tags") == ["iş", "acil"]  # AC-notes-047/3
+    status, body = api.get("/notes")
+    assert status == 200
+    listed = {note["id"]: note for note in body["notes"]}
+    assert listed.get(created["id"], {}).get("tags") == ["iş", "acil"]  # AC-notes-047/4
+
+
+def test_AC_notes_048_note_without_tags(api, record_property):
+    record_property("wi", "AC-notes-048")
+    bodies = [{}, {"tags": None}, {"tags": []}]
+    responses = [api.post("/notes", {"text": f"etiketsiz not {uuid.uuid4().hex[:8]}", **body}) for body in bodies]
+    assert [status for status, _ in responses] == [201] * 3  # AC-notes-048/1
+    assert ["tags" in created for _, created in responses] == [False] * 3  # AC-notes-048/2
+    assert ["tags" in _read_note(api, created["id"]) for _, created in responses] == [False] * 3  # AC-notes-048/3
+
+
+def test_AC_notes_049_tags_are_stripped_and_deduplicated(api, record_property):
+    record_property("wi", "AC-notes-049")
+    status, created, _ = _post_tagged_note(api, [" İş ", "iş", "ev"])
+    assert status == 201  # AC-notes-049/1
+    assert created.get("tags") == ["İş", "ev"]  # AC-notes-049/2
+
+
+def test_AC_notes_050_invalid_tags_rejected(api, record_property):
+    record_property("wi", "AC-notes-050")
+    invalid = ["iş", 5, {}, [5], [None], [""], ["ev", "   "]]
+    responses = [_post_tagged_note(api, tags) for tags in invalid]
+    assert [status for status, _, _ in responses] == [400] * 7  # AC-notes-050/1
+    errors = [body.get("error") for _, body, _ in responses]
+    assert errors == ["Etiketler boş olmayan metinlerden oluşan bir liste olmalı"] * 7  # AC-notes-050/2
+    assert {text for _, _, text in responses}.isdisjoint(_listed_notes(api).values())  # AC-notes-050/3
+
+
+def test_AC_notes_051_tags_at_the_limit_accepted(api, record_property):
+    record_property("wi", "AC-notes-051")
+    tags = [f"{number:02d}".ljust(30, "a") for number in range(10)]
+    status, created, _ = _post_tagged_note(api, tags)
+    assert status == 201  # AC-notes-051/1
+    assert created.get("tags") == tags  # AC-notes-051/2
+
+
+def test_AC_notes_052_tag_longer_than_30_characters(api, record_property):
+    record_property("wi", "AC-notes-052")
+    status, body, text = _post_tagged_note(api, ["a" * 31])
+    assert status == 400  # AC-notes-052/1
+    assert body.get("error") == "Etiket en fazla 30 karakter olabilir"  # AC-notes-052/2
+    assert text not in _listed_notes(api).values()  # AC-notes-052/3
+
+
+def test_AC_notes_053_more_than_10_tags(api, record_property):
+    record_property("wi", "AC-notes-053")
+    status, body, text = _post_tagged_note(api, [f"etiket {number}" for number in range(11)])
+    assert status == 400  # AC-notes-053/1
+    assert body.get("error") == "Bir notta en fazla 10 etiket olabilir"  # AC-notes-053/2
+    assert text not in _listed_notes(api).values()  # AC-notes-053/3
+
+
+def test_AC_notes_054_only_tagged_notes_are_listed(api, record_property):
+    record_property("wi", "AC-notes-054")
+    tag = _unique_tag()
+    first = _create_exact_note(api, "etiketli birinci", tags=[tag])
+    _create_exact_note(api, "etiketsiz")
+    _create_exact_note(api, "başka etiketli", tags=[_unique_tag()])
+    second = _create_exact_note(api, "etiketli ikinci", tags=[tag])
+    status, body = _by_tag(api, tag)
+    assert status == 200  # AC-notes-054/1
+    assert [note["id"] for note in body["notes"]] == [first["id"], second["id"]]  # AC-notes-054/2
+    assert body.get("count") == 2  # AC-notes-054/3
+
+
+def test_AC_notes_055_tag_case_and_surrounding_whitespace(api, record_property):
+    record_property("wi", "AC-notes-055")
+    note = _create_exact_note(api, "harf ayrımı notu", tags=["İş"])
+    status, body = _by_tag(api, "  ış  ")
+    assert status == 200
+    listed = {found["id"]: found for found in body["notes"]}
+    assert note["id"] in listed  # AC-notes-055/1
+    assert listed[note["id"]].get("tags") == ["İş"]  # AC-notes-055/2
+
+
+def test_AC_notes_056_only_the_whole_tag_matches(api, record_property):
+    record_property("wi", "AC-notes-056")
+    # Ortam paylaşıldığı için `ev` etiketli eski notlar sonucu bozmasın.
+    _delete_all_notes(api)
+    _create_exact_note(api, "alışveriş listesi", tags=["evrak"])
+    responses = [_by_tag(api, tag) for tag in ("ev", "alışveriş")]
+    assert [status for status, _ in responses] == [200, 200]  # AC-notes-056/1
+    assert [body["notes"] for _, body in responses] == [[], []]  # AC-notes-056/2
+
+
+def test_AC_notes_057_tag_and_query_together(api, record_property):
+    record_property("wi", "AC-notes-057")
+    milk = _create_exact_note(api, "süt al", tags=["ev"])
+    bill = _create_exact_note(api, "fatura öde", tags=["ev"])
+    report = _create_exact_note(api, "süt raporu", tags=["iş"])
+    status, body = _by_tag(api, "ev", q="süt")
+    assert status == 200
+    ids = {note["id"] for note in body["notes"]}
+    assert milk["id"] in ids  # AC-notes-057/1
+    assert ids.isdisjoint({bill["id"], report["id"]})  # AC-notes-057/2
+
+
+def test_AC_notes_058_blank_tag_lists_all_notes(api, record_property):
+    record_property("wi", "AC-notes-058")
+    tagged = _create_exact_note(api, "etiketli", tags=["ev"])
+    untagged = _create_exact_note(api, "etiketsiz")
+    responses = [_by_tag(api, tag) for tag in ("", "   ")]
+    assert [status for status, _ in responses] == [200, 200]  # AC-notes-058/1
+    expected = {tagged["id"], untagged["id"]}
+    assert all(expected <= {note["id"] for note in body["notes"]} for _, body in responses)  # AC-notes-058/2
+
+
+def test_AC_notes_059_edit_keeps_tags(api, record_property):
+    record_property("wi", "AC-notes-059")
+    note = _create_exact_note(api, "süt al", tags=["ev"])
+    status, body = _patch(api, note["id"], {"text": "ekmek al", "tags": ["iş"]})
+    assert status == 200  # AC-notes-059/1
+    assert body.get("tags") == ["ev"]  # AC-notes-059/2
+    assert _read_note(api, note["id"]).get("tags") == ["ev"]  # AC-notes-059/3
+    status, listing = _by_tag(api, "ev")
+    assert status == 200
+    assert note["id"] in [found["id"] for found in listing["notes"]]  # AC-notes-059/4

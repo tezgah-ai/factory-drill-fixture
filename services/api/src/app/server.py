@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
-from .notes import EmptyNote, InvalidColor, NoteStore, NoteTooLong
+from .notes import EmptyNote, InvalidColor, InvalidTags, NoteStore, NoteTooLong, has_tag
 
 STORE = NoteStore()
 
@@ -39,8 +39,8 @@ def health(match, body, query):
 def create_note(match, body, query):
     body = body or {}
     try:
-        return 201, STORE.create(body.get("text", ""), color=body.get("color"))
-    except (EmptyNote, NoteTooLong, InvalidColor) as e:
+        return 201, STORE.create(body.get("text", ""), color=body.get("color"), tags=body.get("tags"))
+    except (EmptyNote, NoteTooLong, InvalidColor, InvalidTags) as e:
         return 400, {"error": str(e)}
 
 
@@ -52,6 +52,10 @@ def get_note(match, body, query):
 def list_notes(match, body, query):
     q = query.get("q", "")
     notes = STORE.search(q) if q.strip() else STORE.list_all()
+    # Depoya tek kez bakılır; etiket filtresi aynı sonuç listesine uygulanır.
+    tag = query.get("tag", "")
+    if tag.strip():
+        notes = [note for note in notes if has_tag(note, tag)]
     return 200, {"notes": notes, "count": len(notes)}
 
 
