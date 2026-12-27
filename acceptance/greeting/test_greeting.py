@@ -6,7 +6,7 @@ ISTANBUL = timezone(timedelta(hours=3))
 
 
 def _salutation_now():
-    return "Günaydın" if 5 <= datetime.now(ISTANBUL).hour < 12 else "Merhaba"
+    return "Günaydın" if 5 <= datetime.now(ISTANBUL).hour < 12 else "Selam"
 
 
 def _get_with_salutations(api, path):
