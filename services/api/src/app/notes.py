@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 
 MAX_TEXT_LENGTH = 1000
-NOTE_TTL_SECONDS = 30 * 24 * 60 * 60
+NOTE_TTL_SECONDS = 90 * 24 * 60 * 60
 MAX_TAG_LENGTH = 30
 MAX_TAGS = 10
 _I_VARIANTS = str.maketrans("İIı", "iii")

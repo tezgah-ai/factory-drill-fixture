@@ -237,7 +237,7 @@ def test_age_is_counted_from_each_notes_creation(clock, record_property):
     clock.now += 10 * DAY
     new = clocked_store.create("yeni")
     assert new == {"id": new["id"], "text": "yeni"}
-    clock.now += 20 * DAY
+    clock.now += 80 * DAY
     assert clocked_store.get(old["id"]) is None
     assert clocked_store.get(new["id"]) == new
     assert clocked_store.list_all() == [new]
@@ -259,7 +259,7 @@ def test_every_operation_permanently_removes_expired_notes(operation, clock, rec
     created_at = clock.now
     expired = clocked_store.create("a")
     other = clocked_store.create("b")
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     # İşlem `other` notunu hedefler; `expired` notu da temizlenmiş olmalı.
     operation(clocked_store, other["id"])
     # Saat geri alınsa da silinen not geri gelmez.
@@ -274,7 +274,7 @@ def test_concurrent_access_to_expired_notes(clock, record_property):
     workers = 8
     for _ in range(20):
         ids = [clocked_store.create("a")["id"] for _ in range(100)]
-        clock.now += 31 * DAY
+        clock.now += 91 * DAY
         barrier = threading.Barrier(workers)
 
         def access(worker):
@@ -287,36 +287,36 @@ def test_concurrent_access_to_expired_notes(clock, record_property):
         assert results == [([], None, False)] * workers
 
 
-def test_note_exactly_30_days_old_is_not_readable(clock, monkeypatch, request_json, record_property):
+def test_note_exactly_90_days_old_is_not_readable(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     assert request_json("GET", f"/notes/{note['id']}") == NOT_FOUND
 
 
-def test_note_one_second_short_of_30_days_is_readable(clock, monkeypatch, request_json, record_property):
+def test_note_one_second_short_of_90_days_is_readable(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
-    clock.now += 30 * DAY - 1
+    clock.now += 90 * DAY - 1
     assert request_json("GET", f"/notes/{note['id']}") == (200, note)
 
 
-def test_list_omits_31_day_old_note_and_keeps_new_one(clock, monkeypatch, request_json, record_property):
+def test_list_omits_91_day_old_note_and_keeps_new_one(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
     _serve_clocked_store(clock, monkeypatch)
     request_json("POST", "/notes", {"text": "eski"})
-    clock.now += 31 * DAY
+    clock.now += 91 * DAY
     _, new = request_json("POST", "/notes", {"text": "yeni"})
     assert request_json("GET", "/notes") == (200, {"notes": [new], "count": 1})
 
 
-def test_deleting_untouched_31_day_old_note_returns_404(clock, monkeypatch, request_json, record_property):
+def test_deleting_untouched_91_day_old_note_returns_404(clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-expiry#1.4")
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
-    clock.now += 31 * DAY
+    clock.now += 91 * DAY
     assert request_json("DELETE", f"/notes/{note['id']}") == NOT_FOUND
 
 
@@ -325,7 +325,7 @@ def test_reading_does_not_extend_lifetime(clock, monkeypatch, request_json, reco
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     path = f"/notes/{note['id']}"
-    clock.now += 29 * DAY
+    clock.now += 89 * DAY
     assert request_json("GET", path) == (200, note)
     clock.now += DAY
     assert request_json("GET", path) == NOT_FOUND
@@ -404,7 +404,7 @@ def test_search_omits_expired_matching_note(clock, record_property):
     clocked_store.create("süt eski")
     clock.now += 10 * DAY
     new = clocked_store.create("süt yeni")
-    clock.now += 20 * DAY
+    clock.now += 80 * DAY
     assert _search(clocked_store, "süt") == [new]
     # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
     clock.now = created_at
@@ -426,12 +426,12 @@ def test_get_notes_returns_count(path, expected, clock, monkeypatch, request_jso
 @pytest.mark.parametrize("path", ["/notes", "/notes?q=a"])
 def test_count_matches_notes_when_notes_vanish_during_request(path, clock, monkeypatch, request_json, record_property):
     record_property("wi", "add-note-count#1.2")
-    # Saat ilk okumadan sonra 31 gün ileri sıçrar: depoya ikinci kez bakılırsa notlar silinmiş olur.
+    # Saat ilk okumadan sonra 91 gün ileri sıçrar: depoya ikinci kez bakılırsa notlar silinmiş olur.
     reads = []
 
     def jumping_clock():
         reads.append(None)
-        return clock.now if len(reads) == 1 else clock.now + 31 * DAY
+        return clock.now if len(reads) == 1 else clock.now + 91 * DAY
 
     monkeypatch.setattr("app.server.STORE", _clocked_store(jumping_clock))
     request_json("POST", "/notes", {"text": "a"})
@@ -475,7 +475,7 @@ def test_expired_note_is_not_counted(path, clock, monkeypatch, request_json, rec
     request_json("POST", "/notes", {"text": "süt eski"})
     clock.now += 10 * DAY
     _, new = request_json("POST", "/notes", {"text": "süt yeni"})
-    clock.now += 20 * DAY
+    clock.now += 80 * DAY
     assert request_json("GET", path) == (200, {"notes": [new], "count": 1})
 
 
@@ -496,7 +496,7 @@ def test_delete_all_removes_every_note(clock, record_property):
     assert store.list_all() == []
     assert [store.get(note["id"]) for note in created] == [None, None]
     # Silinen notların oluşturulma zamanları da temizlenmiştir: süreleri dolunca depo çalışmaya devam eder.
-    clock.now += 31 * DAY
+    clock.now += 91 * DAY
     assert store.list_all() == []
     new = store.create("c")
     assert new["id"] > created[-1]["id"]
@@ -520,7 +520,7 @@ def test_delete_all_is_safe_with_concurrent_creates(clock, record_property):
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(work, range(workers)))
     # Not ile oluşturulma zamanı birbirinden ayrı kalmışsa süre dolumu hata verir ya da not kalır.
-    clock.now += 31 * DAY
+    clock.now += 91 * DAY
     assert store.list_all() == []
 
 
@@ -702,7 +702,7 @@ def test_update_does_not_extend_lifetime(clock, record_property):
     record_property("wi", "add-note-edit#1.5")
     store = _clocked_store(clock)
     note_id = store.create("a")["id"]
-    clock.now += 29 * DAY
+    clock.now += 89 * DAY
     assert _update_text(store, note_id, "b") == {"id": note_id, "text": "b"}
     clock.now += DAY
     assert store.get(note_id) is None
@@ -713,7 +713,7 @@ def test_update_of_expired_note_returns_none(clock, record_property):
     store = _clocked_store(clock)
     created_at = clock.now
     note_id = store.create("a")["id"]
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     # Güncelleme, süresi dolan nota dokunan ilk işlemdir.
     assert _update_text(store, note_id, "b") is None
     # Not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
@@ -725,7 +725,7 @@ def test_patch_of_expired_note_returns_404(clock, monkeypatch, request_json, rec
     record_property("wi", "add-note-edit#1.5")
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     assert request_json("PATCH", f"/notes/{note['id']}", {"text": "b"}) == NOT_FOUND
 
 
@@ -780,7 +780,7 @@ def test_share_of_expired_note_returns_none(clock, record_property):
     store = _clocked_store(clock)
     created_at = clock.now
     note_id = store.create("a")["id"]
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     # Paylaşım, süresi dolan nota dokunan ilk işlemdir.
     assert _share(store, note_id) is None
     clock.now = created_at
@@ -855,7 +855,7 @@ def test_expiry_removes_the_token(clock, record_property):
     store = _clocked_store(clock)
     created_at = clock.now
     token, _ = _share(store, store.create("a")["id"])
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     assert _get_shared(store, token) is None
     # Saat geri alınsa da anahtar geri gelmez.
     clock.now = created_at
@@ -894,7 +894,7 @@ def test_shared_link_expires_with_the_note(clock, monkeypatch, request_json, rec
     record_property("wi", "add-note-share-link#1.6")
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
-    clock.now += 29 * DAY
+    clock.now += 89 * DAY
     status, share = request_json("POST", f"/notes/{note['id']}/share")
     assert status == 201
     assert request_json("GET", share["path"]) == (200, {"text": "a"})
@@ -950,7 +950,7 @@ def test_unshare_does_not_change_the_note_lifetime(clock, record_property):
     created_at = clock.now
     note_id = store.create("a")["id"]
     _share(store, note_id)
-    clock.now += 29 * DAY
+    clock.now += 89 * DAY
     assert _unshare(store, note_id) is True
     assert store.get(note_id) == {"id": note_id, "text": "a"}
     clock.now += DAY
@@ -973,7 +973,7 @@ def test_delete_share_route(clock, monkeypatch, request_json, record_property):
     assert request_json("DELETE", path) == (204, None)
     assert request_json("GET", f"/notes/{note['id']}") == (200, note)
     assert request_json("DELETE", f"/notes/{note['id'] + 1}/share") == NOT_FOUND
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     assert request_json("DELETE", path) == NOT_FOUND
 
 
@@ -1117,7 +1117,7 @@ def test_tag_filter_omits_expired_note(clock, record_property):
     store.create("eski", tags=["ev"])
     clock.now += 10 * DAY
     new = store.create("yeni", tags=["ev"])
-    clock.now += 20 * DAY
+    clock.now += 80 * DAY
     assert _filter_by_tag(store, "ev") == [new]
     # Süresi dolan not kalıcı olarak silinmiştir: saat geri alınsa da geri gelmez.
     clock.now = created_at
@@ -1249,7 +1249,7 @@ def test_pin_and_unpin_of_expired_note_report_not_found(operation, not_found, cl
     store = _clocked_store(clock)
     created_at = clock.now
     note_id = store.create("a")["id"]
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     # İşlem, süresi dolan nota dokunan ilk işlemdir.
     assert operation(store, note_id) is not_found
     clock.now = created_at
@@ -1331,7 +1331,7 @@ def test_pin_routes_with_missing_note_return_404(method, clock, monkeypatch, req
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     assert request_json(method, f"/notes/{note['id'] + 1}/pin") == NOT_FOUND
-    clock.now += 30 * DAY
+    clock.now += 90 * DAY
     assert request_json(method, f"/notes/{note['id']}/pin") == NOT_FOUND
 
 
@@ -1340,7 +1340,7 @@ def test_pinned_note_expires_and_pinning_does_not_extend_lifetime(clock, monkeyp
     _serve_clocked_store(clock, monkeypatch)
     _, note = request_json("POST", "/notes", {"text": "a"})
     path = f"/notes/{note['id']}"
-    clock.now += 29 * DAY
+    clock.now += 89 * DAY
     assert request_json("POST", f"{path}/pin") == (200, {**note, "pinned": True})
     clock.now += DAY - 1
     assert request_json("GET", path) == (200, {**note, "pinned": True})
@@ -1407,12 +1407,12 @@ def test_export_count_matches_notes_when_notes_vanish_during_request(
     clock, monkeypatch, request_json, record_property
 ):
     record_property("wi", "add-note-export#1.1")
-    # Saat ilk okumadan sonra 31 gün ileri sıçrar: depoya ikinci kez bakılırsa notlar silinmiş olur.
+    # Saat ilk okumadan sonra 91 gün ileri sıçrar: depoya ikinci kez bakılırsa notlar silinmiş olur.
     reads = []
 
     def jumping_clock():
         reads.append(None)
-        return clock.now if len(reads) == 1 else clock.now + 31 * DAY
+        return clock.now if len(reads) == 1 else clock.now + 91 * DAY
 
     monkeypatch.setattr("app.server.STORE", _clocked_store(jumping_clock))
     request_json("POST", "/notes", {"text": "a"})
@@ -1459,5 +1459,60 @@ def test_export_omits_expired_note(clock, monkeypatch, request_json, record_prop
     request_json("POST", "/notes", {"text": "eski"})
     clock.now += 10 * DAY
     _, new = request_json("POST", "/notes", {"text": "yeni"})
-    clock.now += 20 * DAY
+    clock.now += 80 * DAY
     assert request_json("GET", "/notes/export") == (200, {"notes": [new], "count": 1})
+
+
+def test_store_keeps_notes_for_90_days(clock, record_property):
+    record_property("wi", "extend-note-lifetime#1.1")
+    store = _clocked_store(clock)
+    note = store.create("a")
+    clock.now += 90 * DAY - 1
+    assert store.get(note["id"]) == note
+    assert store.list_all() == [note]
+    clock.now += 1
+    assert store.get(note["id"]) is None
+    assert store.list_all() == []
+
+
+def test_30_day_old_note_is_still_found_by_its_30_character_tag(clock, record_property):
+    record_property("wi", "extend-note-lifetime#1.2")
+    store = _clocked_store(clock)
+    tag = "a" * 30
+    note = store.create("süt al", tags=[tag])
+    clock.now += 30 * DAY
+    assert store.filter_by_tag(tag) == [note]
+    assert store.search("süt") == [note]
+
+
+@pytest.mark.parametrize("age", [30 * DAY, 90 * DAY - 1], ids=["30_days", "one_second_short_of_90_days"])
+def test_note_younger_than_90_days_is_served_everywhere(age, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "extend-note-lifetime#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al"})
+    _, share = request_json("POST", f"/notes/{note['id']}/share")
+    clock.now += age
+    assert request_json("GET", f"/notes/{note['id']}") == (200, note)
+    assert request_json("GET", "/notes") == (200, {"notes": [note], "count": 1})
+    assert request_json("GET", "/notes/export") == (200, {"notes": [note], "count": 1})
+    assert request_json("GET", share["path"]) == (200, {"text": "süt al"})
+
+
+@pytest.mark.parametrize("path", ["note", "list", "export", "shared"])
+def test_exactly_90_day_old_note_is_gone(path, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "extend-note-lifetime#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al"})
+    _, share = request_json("POST", f"/notes/{note['id']}/share")
+    # Bir saniye önce link çalışır; sınırda her okuma yolu notu yok sayar.
+    clock.now += 90 * DAY - 1
+    assert request_json("GET", share["path"]) == (200, {"text": "süt al"})
+    clock.now += 1
+    empty = (200, {"notes": [], "count": 0})
+    url, expected = {
+        "note": (f"/notes/{note['id']}", NOT_FOUND),
+        "list": ("/notes", empty),
+        "export": ("/notes/export", empty),
+        "shared": (share["path"], NOT_FOUND),
+    }[path]
+    assert request_json("GET", url) == expected
