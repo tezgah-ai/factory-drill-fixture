@@ -1,0 +1,14 @@
+schema: factory/intent@1
+work_item: WI-01MATFHNEP6S4TCQKJRWPR9AGD
+issue: 262
+change_id: sort-notes-newest-first
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-notes-003, kind: modified}
+  - {scenario: AC-notes-020, kind: modified}
+  - {scenario: AC-notes-040, kind: modified}
+  - {scenario: AC-notes-054, kind: modified}
+nondeterministic: []
+open_questions: []

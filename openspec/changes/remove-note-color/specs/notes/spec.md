@@ -25,14 +25,14 @@ Sistem, not oluşturma ve düzenleme isteklerindeki `color` alanını, değeri n
 - **AND** cevapta `color` alanı yoktur
 
 ### Requirement: Metinde not arama
-Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları oluşturulma sırasıyla listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
+Sistem, `GET /notes` isteğinde boş olmayan bir `q` parametresi verildiğinde yalnızca süresi dolmamış ve metninde bu ifade geçen notları en yenisi önce olacak şekilde listelemelidir (SHALL). İfade, baştaki ve sondaki boşlukları atıldıktan sonra düz metin olarak aranır. Büyük/küçük harf ayrımı yapılmaz; `i`, `İ`, `ı`, `I` birbirine eşit sayılır.
 
 #### Scenario: AC-notes-020 Yalnızca eşleşen notlar listelenir
 - **GIVEN** kullanıcı sırayla `süt al`, `fatura öde` ve `yarın süt iade et` notlarını oluşturmuş
 - **WHEN** `GET /notes?q=süt` isteği gönderir
 - **THEN** cevabın status'ü `200` olur
 - **AND** cevabın `notes` listesinde `süt al` ve `yarın süt iade et` notları kendi `id` ve `text` değerleriyle yer alır
-- **AND** listede `süt al`, `yarın süt iade et` notundan önce gelir
+- **AND** listede `yarın süt iade et`, `süt al` notundan önce gelir
 - **AND** `fatura öde` notu listede yer almaz
 
 #### Scenario: AC-notes-021 Büyük/küçük harf ayrımı yapılmaz
@@ -91,7 +91,7 @@ Sistem, var olan ve süresi dolmamış bir notun metnini `PATCH /notes/{id}` ist
 #### Scenario: AC-notes-040 Düzenlenen not listede ve aramada
 - **GIVEN** kullanıcı sırayla `süt al` ve `fatura öde` notlarını oluşturmuş
 - **WHEN** birinci notun metnini `PATCH /notes/{id}` ile `ekmek al` yapar
-- **THEN** `GET /notes` listesinde düzenlenen not ikinci nottan önce gelir
+- **THEN** `GET /notes` listesinde düzenlenen not ikinci nottan sonra gelir
 - **AND** `GET /notes` cevabının `count` değeri düzenlemeden önceki değere eşittir
 - **AND** `GET /notes?q=ekmek` cevabının `notes` listesinde düzenlenen not yer alır
 - **AND** `GET /notes?q=süt` cevabının `notes` listesinde düzenlenen not yer almaz
