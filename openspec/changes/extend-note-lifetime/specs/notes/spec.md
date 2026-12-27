@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Notları listeleme
-Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları, sabit olanlar önce ve her grup kendi içinde en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 90 gün (90 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak süreyi uzatmaz.
+Sistem, arama ifadesi ve etiket verilmediğinde süresi dolmamış bütün kayıtlı notları, sabit olanlar önce ve her grup kendi içinde en yenisi önce olacak şekilde listelemelidir (SHALL). Oluşturulmasının üzerinden 90 gün (90 × 24 saat) geçen notu kendiliğinden ve geri getirilemez biçimde silmelidir (SHALL); süresi dolan not, okuma ve silme isteklerinde hiç var olmayan not gibi cevaplanır. Okumak, sabitlemek ve paylaşmak süreyi uzatmaz.
 
 #### Scenario: AC-notes-003 Oluşturulan notlar listelenir
 - **GIVEN** kullanıcı sırayla iki not oluşturmuş

@@ -42,12 +42,14 @@ Yok
 - Bugün 30 günlük ya da daha eski bir not için `GET /notes/{id}` `404` ve `Not bulunamadı` döner. `factory-drill-fixture:services/api/src/app/server.py:49`
 - Gereksinim metni süreyi 30 gün (30 × 24 saat) olarak yazar. `openspec/specs/notes/spec.md:53`
 - Notlar bellekte tutulur; süreç yeniden başlayınca süreden bağımsız olarak kaybolur. `factory-drill-fixture:services/api/src/app/notes.py:71`
+- `GET /notes/export` notları listeyle aynı depodan alır; süresi dolan not indirilen dosyada yer almaz. `factory-drill-fixture:services/api/src/app/server.py:65`
+- Sabitlemek süreyi uzatmaz. `factory-drill-fixture:services/api/tests/test_notes.py:1338`
 - Unit test'ler 30 günlük sınırı saati ileri alarak doğrular. `factory-drill-fixture:services/api/tests/test_notes.py:290`
 
 ### Değişecekler ve eklenecekler
 
 - Saklama süresi 90 güne çıkacak.
-- Yaşı 30 gün ile 90 gün arasında olan bir notun cevabı değişecek: bugün `404` dönen okuma, düzenleme, silme, sabitleme ve paylaşma istekleri notu bulacak; not listede, aramada, etiket filtresinde ve paylaşım linkinde görünecek.
+- Yaşı 30 gün ile 90 gün arasında olan bir notun cevabı değişecek: bugün `404` dönen okuma, düzenleme, silme, sabitleme ve paylaşma istekleri notu bulacak; not listede, aramada, etiket filtresinde, indirilen dosyada ve paylaşım linkinde görünecek.
 - 30 günden yeni notların davranışı değişmeyecek.
 - 30 günlük sınıra bağlı unit test'ler 90 güne göre güncellenecek.
 

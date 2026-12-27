@@ -823,3 +823,63 @@ scenarios:
         kind: negative
         test: test_AC_notes_071_edit_ignores_color
         file: acceptance/notes/test_notes.py
+  AC-notes-072:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_072_all_notes_are_exported
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_072_all_notes_are_exported
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_072_all_notes_are_exported
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: positive
+        test: test_AC_notes_072_all_notes_are_exported
+        file: acceptance/notes/test_notes.py
+  AC-notes-073:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_073_export_without_notes
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_073_export_without_notes
+        file: acceptance/notes/test_notes.py
+      - line: 3
+        kind: positive
+        test: test_AC_notes_073_export_without_notes
+        file: acceptance/notes/test_notes.py
+      - line: 4
+        kind: positive
+        test: test_AC_notes_073_export_without_notes
+        file: acceptance/notes/test_notes.py
+  AC-notes-074:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_074_query_parameters_do_not_narrow_export
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: positive
+        test: test_AC_notes_074_query_parameters_do_not_narrow_export
+        file: acceptance/notes/test_notes.py
+  AC-notes-075:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_notes_075_export_has_no_share_link
+        file: acceptance/notes/test_notes.py
+      - line: 2
+        kind: negative
+        test: test_AC_notes_075_export_has_no_share_link
+        file: acceptance/notes/test_notes.py
