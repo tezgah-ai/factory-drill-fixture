@@ -929,3 +929,67 @@ def test_sharing_adds_no_field_to_get_and_list(record_property):
     expected = {"id": note_id, "text": "süt al", "color": "blue"}
     assert store.get(note_id) == expected
     assert store.list_all() == [expected]
+
+
+def _unshare(store, note_id):
+    """-> not varsa True, yoksa False. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "unshare"):
+        pytest.fail("NoteStore henüz `unshare` metodunu sunmuyor")
+    return store.unshare(note_id)
+
+
+def test_unshare_revokes_only_the_token_of_the_given_note(record_property):
+    record_property("wi", "add-note-share-link#1.8")
+    store = NoteStore()
+    note = store.create("süt al", color="blue")
+    note_id = note["id"]
+    original = dict(note)
+    other_id = store.create("b")["id"]
+    token, _ = _share(store, note_id)
+    other_token, _ = _share(store, other_id)
+
+    assert _unshare(store, note_id) is True
+    assert _get_shared(store, token) is None
+    assert store.get(note_id) == original
+    assert _get_shared(store, other_token) is not None
+    # Etkin link yokken de not vardır.
+    assert _unshare(store, note_id) is True
+    assert _unshare(store, other_id + 1) is False
+
+    new_token, is_new = _share(store, note_id)
+    assert is_new is True
+    assert new_token != token
+    assert _get_shared(store, token) is None
+
+
+def test_unshare_does_not_change_the_note_lifetime(clock, record_property):
+    record_property("wi", "add-note-share-link#1.8")
+    store = _clocked_store(clock)
+    created_at = clock.now
+    note_id = store.create("a")["id"]
+    _share(store, note_id)
+    clock.now += 29 * DAY
+    assert _unshare(store, note_id) is True
+    assert store.get(note_id) == {"id": note_id, "text": "a"}
+    clock.now += DAY
+    # İptal, süresi dolan nota dokunan ilk işlemdir.
+    assert _unshare(store, note_id) is False
+    clock.now = created_at
+    assert store.get(note_id) is None
+
+
+def test_delete_share_route(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-share-link#1.9")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}/share"
+    # Link hiç oluşturulmamışken de 204.
+    assert request_json("DELETE", path) == (204, None)
+    _, share = request_json("POST", path)
+    assert request_json("DELETE", path) == (204, None)
+    assert request_json("GET", share["path"]) == NOT_FOUND
+    assert request_json("DELETE", path) == (204, None)
+    assert request_json("GET", f"/notes/{note['id']}") == (200, note)
+    assert request_json("DELETE", f"/notes/{note['id'] + 1}/share") == NOT_FOUND
+    clock.now += 30 * DAY
+    assert request_json("DELETE", path) == NOT_FOUND

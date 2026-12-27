@@ -114,3 +114,74 @@ scenarios:
         kind: positive
         test: test_AC_sharing_010_link_is_read_only
         file: acceptance/sharing/test_sharing.py
+  AC-sharing-011:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: negative
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 3
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 4
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 5
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-012:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 3
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 4
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-013:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_013_revoke_without_active_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_013_revoke_without_active_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-014:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_014_revoke_link_of_missing_note
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_014_revoke_link_of_missing_note
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-015:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_015_revoke_keeps_other_links
+        file: acceptance/sharing/test_sharing.py
