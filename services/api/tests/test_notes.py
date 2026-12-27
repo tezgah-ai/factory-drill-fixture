@@ -1369,3 +1369,95 @@ def test_delete_removes_pinned_notes(delete_all, clock, monkeypatch, request_jso
     assert request_json("DELETE", "/notes" if delete_all else path) == (204, None)
     assert request_json("GET", path) == NOT_FOUND
     assert request_json("GET", "/notes") == (200, {"notes": [], "count": 0})
+
+
+@pytest.fixture
+def request_with_headers(server_port):
+    """-> (status, header'lar, json gövde)"""
+
+    def request(path):
+        conn = HTTPConnection("127.0.0.1", server_port, timeout=10)
+        try:
+            conn.request("GET", path)
+            response = conn.getresponse()
+            raw = response.read()
+            return response.status, response.headers, json.loads(raw)
+        finally:
+            conn.close()
+
+    return request
+
+
+ATTACHMENT = 'attachment; filename="notlar.json"'
+
+
+def test_export_returns_the_same_content_as_the_list(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-export#1.1")
+    _serve_clocked_store(clock, monkeypatch)
+    _, first = request_json("POST", "/notes", {"text": "süt al", "tags": ["ev"]})
+    _, second = request_json("POST", "/notes", {"text": "fatura öde"})
+    assert request_json("POST", f"/notes/{first['id']}/pin")[0] == 200
+    expected = {"notes": [{**first, "pinned": True}, second], "count": 2}
+    assert request_json("GET", "/notes/export") == (200, expected)
+    # İndirme notları değiştirmez.
+    assert request_json("GET", "/notes") == (200, expected)
+
+
+def test_export_count_matches_notes_when_notes_vanish_during_request(
+    clock, monkeypatch, request_json, record_property
+):
+    record_property("wi", "add-note-export#1.1")
+    # Saat ilk okumadan sonra 31 gün ileri sıçrar: depoya ikinci kez bakılırsa notlar silinmiş olur.
+    reads = []
+
+    def jumping_clock():
+        reads.append(None)
+        return clock.now if len(reads) == 1 else clock.now + 31 * DAY
+
+    monkeypatch.setattr("app.server.STORE", _clocked_store(jumping_clock))
+    request_json("POST", "/notes", {"text": "a"})
+    reads.clear()
+    status, body = request_json("GET", "/notes/export")
+    assert status == 200
+    assert body["count"] == len(body["notes"])
+
+
+def test_only_export_is_sent_as_an_attachment(clock, monkeypatch, request_json, request_with_headers, record_property):
+    record_property("wi", "add-note-export#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    status, headers, _ = request_with_headers("/notes/export")
+    assert status == 200
+    assert headers.get("Content-Disposition") == ATTACHMENT
+    assert headers.get("Content-Type") == "application/json; charset=utf-8"
+    for path in ("/notes", f"/notes/{note['id']}", "/health"):
+        status, headers, _ = request_with_headers(path)
+        assert status == 200
+        assert headers.get("Content-Disposition") is None
+
+
+def test_export_without_notes_is_an_empty_attachment(clock, monkeypatch, request_with_headers, record_property):
+    record_property("wi", "add-note-export#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    status, headers, body = request_with_headers("/notes/export")
+    assert (status, body) == (200, {"notes": [], "count": 0})
+    assert headers.get("Content-Disposition") == ATTACHMENT
+
+
+@pytest.mark.parametrize("query", ["q=s%C3%BCt", "tag=ev", "q=s%C3%BCt&tag=ev", "q=yok&tag=yok", "q="])
+def test_export_ignores_query_parameters(query, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-export#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    _, first = request_json("POST", "/notes", {"text": "süt al", "tags": ["ev"]})
+    _, second = request_json("POST", "/notes", {"text": "fatura öde"})
+    assert request_json("GET", f"/notes/export?{query}") == (200, {"notes": [second, first], "count": 2})
+
+
+def test_export_omits_expired_note(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-export#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    request_json("POST", "/notes", {"text": "eski"})
+    clock.now += 10 * DAY
+    _, new = request_json("POST", "/notes", {"text": "yeni"})
+    clock.now += 20 * DAY
+    assert request_json("GET", "/notes/export") == (200, {"notes": [new], "count": 1})
