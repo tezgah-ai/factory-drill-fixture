@@ -2,13 +2,14 @@
 
 ## Neden
 
-Kullanıcı notunu arkadaşıyla paylaşmak istiyor. Bugün bunun tek yolu notun numarasını söylemek; numaralar tahmin edilebilir ve paylaşıma özel bir adres yok. Kullanıcı, paylaşım linkinin yeterli olduğunu belirtti.
+Kullanıcı notunu arkadaşıyla paylaşmak istiyor. Bugün bunun tek yolu notun numarasını söylemek; numaralar tahmin edilebilir ve paylaşıma özel bir adres yok. Kullanıcı, paylaşım linkinin yeterli olduğunu belirtti. Linki yanlış kişiye gönderirse iptal edebilmek de istiyor.
 
 ## Ne değişiyor
 
 - Her not için tahmin edilemeyen bir paylaşım linki oluşturulabilir: `POST /notes/{id}/share`.
 - Link `GET /shared/{token}` ile açılır ve yalnızca o notun metnini ve rengini gösterir.
 - Link yalnızca okumaya yarar; not silinince ya da süresi dolunca çalışmaz.
+- Link `DELETE /notes/{id}/share` ile iptal edilir; not silinmez. Not yeniden paylaşılırsa yeni bir link verilir.
 
 ## Kullanıcı
 
@@ -17,7 +18,7 @@ Notunu bir arkadaşına göstermek isteyen not sahibi ve linki alan arkadaş.
 ## Kapsam dışı
 
 - Notları gizli yapmak, hesap, oturum ya da erişim kısıtı. `GET /notes` ve `GET /notes/{id}` herkese açık kalır.
-- Linki iptal etmek ya da yenilemek.
+- Linki alan kişinin daha önce gördüğü ya da kopyaladığı içeriği geri almak.
 - Linke ayrı bir süre vermek.
 - Linkin açtığı görsel bir web sayfası; cevap JSON'dur.
 - Linki e-posta ya da mesajla göndermek.
@@ -49,7 +50,8 @@ Yok
 
 - `POST /notes/{id}/share` endpoint'i eklenir.
 - `GET /shared/{token}` endpoint'i eklenir.
-- Not deposu her paylaşılan notun link anahtarını tutar; not silinince anahtar da silinir.
+- `DELETE /notes/{id}/share` endpoint'i eklenir.
+- Not deposu her paylaşılan notun link anahtarını tutar; not silinince ya da link iptal edilince anahtar da silinir.
 - Mevcut not endpoint'lerinin cevapları değişmez.
 
 ### Etkilenen mevcut acceptance example'ler
