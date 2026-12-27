@@ -1,6 +1,7 @@
 """Not deposu (bellekte)."""
 from __future__ import annotations
 
+import heapq
 import itertools
 import secrets
 import threading
@@ -69,9 +70,11 @@ class NoteStore:
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
         self._notes: dict[int, dict] = {}
-        # Çöp kutusu silinme sırasını korur. Oluşturulma zamanları `_created_at` içinde kalır.
+        # Çöp kutusu silinme sırasını korur.
         self._trash: dict[int, dict] = {}
-        self._created_at: dict[int, float] = {}
+        # (oluşturulma zamanı, kimlik) yığını: en eski not en üsttedir. Çöp kutusu büyüdükçe
+        # süre kontrolü yavaşlamasın diye bütün notlar taranmaz.
+        self._by_age: list[tuple[float, int]] = []
         # Paylaşım anahtarları not sözlüğünün dışında tutulur; not cevaplarında görünmez.
         self._tokens: dict[int, str] = {}
         self._shared_ids: dict[str, int] = {}
@@ -87,7 +90,7 @@ class NoteStore:
             if tags:
                 note["tags"] = tags
             self._notes[note["id"]] = note
-            self._created_at[note["id"]] = self._clock()
+            heapq.heappush(self._by_age, (self._clock(), note["id"]))
         return note
 
     def get(self, note_id: int) -> dict | None:
@@ -227,9 +230,8 @@ class NoteStore:
     def _purge_expired(self) -> None:
         """Süresi dolan notları, çöp kutusundakiler dahil, kalıcı olarak siler. Kilit altında çağrılır."""
         now = self._clock()
-        expired = [note_id for note_id, created in self._created_at.items() if now - created >= NOTE_TTL_SECONDS]
-        for note_id in expired:
+        while self._by_age and now - self._by_age[0][0] >= NOTE_TTL_SECONDS:
+            _, note_id = heapq.heappop(self._by_age)
             self._notes.pop(note_id, None)
             self._trash.pop(note_id, None)
-            del self._created_at[note_id]
             self._drop_token(note_id)
