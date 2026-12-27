@@ -1,0 +1,23 @@
+schema: factory/intent@1
+work_item: WI-01MATFHM4XM4ZD0HGKBZ6FGZ9S
+issue: 264
+change_id: remove-note-color
+repos: [factory-drill-fixture]
+constraints: []
+criteria: []
+behavior_changes:
+  - {scenario: AC-notes-012, kind: removed}
+  - {scenario: AC-notes-013, kind: removed}
+  - {scenario: AC-notes-014, kind: removed}
+  - {scenario: AC-notes-015, kind: removed}
+  - {scenario: AC-notes-016, kind: removed}
+  - {scenario: AC-notes-017, kind: removed}
+  - {scenario: AC-notes-018, kind: removed}
+  - {scenario: AC-notes-019, kind: removed}
+  - {scenario: AC-notes-028, kind: removed}
+  - {scenario: AC-notes-034, kind: modified}
+  - {scenario: AC-notes-041, kind: removed}
+  - {scenario: AC-sharing-005, kind: modified}
+  - {scenario: AC-sharing-006, kind: removed}
+nondeterministic: []
+open_questions: []
