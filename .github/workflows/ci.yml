@@ -13,4 +13,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: tezgah-ai/factory-policy/.github/actions/ci@3b8f68b477fac069c409833ff1639e0133f0df59  # factory-policy main
+      - uses: tezgah-ai/factory-policy/.github/actions/ci@4ba4e22f010b5929104aa25aa92c0635b22aed51  # factory-policy main
