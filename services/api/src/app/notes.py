@@ -69,6 +69,8 @@ class NoteStore:
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
         self._notes: dict[int, dict] = {}
+        # Çöp kutusu silinme sırasını korur. Oluşturulma zamanları `_created_at` içinde kalır.
+        self._trash: dict[int, dict] = {}
         self._created_at: dict[int, float] = {}
         # Paylaşım anahtarları not sözlüğünün dışında tutulur; not cevaplarında görünmez.
         self._tokens: dict[int, str] = {}
@@ -147,19 +149,39 @@ class NoteStore:
         return updated
 
     def delete(self, note_id: int) -> bool:
+        """Notu çöp kutusuna taşır. Not yoksa False döner."""
         with self._lock:
             self._purge_expired()
-            self._created_at.pop(note_id, None)
-            self._drop_token(note_id)
-            return self._notes.pop(note_id, None) is not None
+            if note_id not in self._notes:
+                return False
+            self._move_to_trash(note_id)
+        return True
 
     def delete_all(self) -> None:
-        """Bütün notları kalıcı olarak siler. Kimlik sayacı sıfırlanmaz."""
+        """Bütün notları çöp kutusuna taşır. Kimlik sayacı sıfırlanmaz."""
         with self._lock:
-            self._notes.clear()
-            self._created_at.clear()
-            self._tokens.clear()
-            self._shared_ids.clear()
+            self._purge_expired()
+            # Eskiden yeniye taşınır: birlikte silinenlerde en yeni oluşturulan önce listelenir.
+            for note_id in list(self._notes):
+                self._move_to_trash(note_id)
+
+    def list_trash(self) -> list[dict]:
+        """Çöp kutusundaki notları son silinen önce olacak şekilde verir."""
+        with self._lock:
+            self._purge_expired()
+            return list(reversed(self._trash.values()))
+
+    def restore(self, note_id: int) -> dict | None:
+        """Notu çöp kutusundan geri getirir; çöp kutusunda yoksa None döner."""
+        with self._lock:
+            self._purge_expired()
+            note = self._trash.pop(note_id, None)
+            if note is None:
+                return None
+            self._notes[note_id] = note
+            # Kimlikler oluşturulma sırasıyla artar; not eski sırasına döner.
+            self._notes = dict(sorted(self._notes.items()))
+        return note
 
     def share(self, note_id: int) -> tuple[str, bool] | None:
         """(paylaşım anahtarı, yeni mi oluşturuldu) verir; not yoksa None döner."""
@@ -191,6 +213,11 @@ class NoteStore:
             note_id = self._shared_ids.get(token)
             return None if note_id is None else self._notes[note_id]
 
+    def _move_to_trash(self, note_id: int) -> None:
+        """Var olan notu çöp kutusuna taşır ve paylaşım linkini iptal eder. Kilit altında çağrılır."""
+        self._trash[note_id] = self._notes.pop(note_id)
+        self._drop_token(note_id)
+
     def _drop_token(self, note_id: int) -> None:
         """Notun paylaşım anahtarı varsa siler. Kilit altında çağrılır."""
         token = self._tokens.pop(note_id, None)
@@ -198,10 +225,11 @@ class NoteStore:
             del self._shared_ids[token]
 
     def _purge_expired(self) -> None:
-        """Süresi dolan notları kalıcı olarak siler. Kilit altında çağrılır."""
+        """Süresi dolan notları, çöp kutusundakiler dahil, kalıcı olarak siler. Kilit altında çağrılır."""
         now = self._clock()
         expired = [note_id for note_id, created in self._created_at.items() if now - created >= NOTE_TTL_SECONDS]
         for note_id in expired:
-            del self._notes[note_id]
+            self._notes.pop(note_id, None)
+            self._trash.pop(note_id, None)
             del self._created_at[note_id]
             self._drop_token(note_id)
