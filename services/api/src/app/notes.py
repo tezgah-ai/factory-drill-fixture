@@ -94,20 +94,44 @@ class NoteStore:
             return self._notes.get(note_id)
 
     def list_all(self) -> list[dict]:
-        """Bütün notları en yenisi önce olacak şekilde verir."""
+        """Bütün notları sabit olanlar önce, her grup en yenisi önce olacak şekilde verir."""
         with self._lock:
             self._purge_expired()
-            # Sözlük eklenme sırasını korur; düzenleme notun yerini değiştirmez.
-            return list(reversed(self._notes.values()))
+            # Sözlük eklenme sırasını korur; düzenleme ve sabitleme notun yerini değiştirmez.
+            newest_first = reversed(self._notes.values())
+            # Sıralama kararlıdır: her grupta en yenisi önce sırası korunur.
+            return sorted(newest_first, key=lambda note: not note.get("pinned", False))
 
     def search(self, query: str) -> list[dict]:
-        """Metninde ifade geçen notları en yenisi önce olacak şekilde verir."""
+        """Metninde ifade geçen notları `list_all` sırasıyla verir."""
         needle = _fold(query.strip())
         return [note for note in self.list_all() if needle in _fold(note["text"])]
 
     def filter_by_tag(self, tag: str) -> list[dict]:
-        """Verilen etiketi taşıyan notları en yenisi önce olacak şekilde verir."""
+        """Verilen etiketi taşıyan notları `list_all` sırasıyla verir."""
         return [note for note in self.list_all() if has_tag(note, tag)]
+
+    def pin(self, note_id: int) -> dict | None:
+        """Notu sabitler; not yoksa None döner. Oluşturulma zamanı değişmez."""
+        with self._lock:
+            self._purge_expired()
+            note = self._notes.get(note_id)
+            if note is None:
+                return None
+            # Daha önce döndürülen sözlük değişmesin diye yenisi yazılır.
+            pinned = {**note, "pinned": True}
+            self._notes[note_id] = pinned
+        return pinned
+
+    def unpin(self, note_id: int) -> bool:
+        """Notun sabitliğini kaldırır. Not yoksa False döner."""
+        with self._lock:
+            self._purge_expired()
+            note = self._notes.get(note_id)
+            if note is None:
+                return False
+            self._notes[note_id] = {key: value for key, value in note.items() if key != "pinned"}
+        return True
 
     def update_text(self, note_id: int, text: str) -> dict | None:
         """Notun metnini değiştirir; not yoksa None döner. Oluşturulma zamanı değişmez."""
