@@ -76,17 +76,8 @@ def test_AC_sharing_005_read_note_from_link(api, record_property):
     status, body = _get(api, path)
     assert status == 200  # AC-sharing-005/1
     assert body.get("text") == "süt al"  # AC-sharing-005/2
-    assert body.get("color") == "blue"  # AC-sharing-005/3
+    assert "color" not in body  # AC-sharing-005/3
     assert "id" not in body  # AC-sharing-005/4
-
-
-def test_AC_sharing_006_read_note_without_color_from_link(api, record_property):
-    record_property("wi", "AC-sharing-006")
-    note = _create_note(api, _unique_text("renksiz"))
-    path = _shared_path(api, note["id"])
-    status, body = _get(api, path)
-    assert status == 200  # AC-sharing-006/1
-    assert "color" not in body  # AC-sharing-006/2
 
 
 def test_AC_sharing_007_link_of_deleted_note(api, record_property):

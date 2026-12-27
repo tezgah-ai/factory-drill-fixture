@@ -131,82 +131,6 @@ def test_AC_notes_011_limit_counts_characters_not_bytes(api, record_property):
     assert created["text"] == text  # AC-notes-011/2
 
 
-COLOR_ERROR = "Renk yellow, blue, green ya da red olmalı"
-
-
-def _post_colored_note(api, color):
-    """-> (status, cevap gövdesi, gönderilen metin)"""
-    text = f"renkli not {uuid.uuid4().hex[:8]}"
-    status, body = api.post("/notes", {"text": text, "color": color})
-    return status, body or {}, text
-
-
-def test_AC_notes_012_create_and_read_colored_note(api, record_property):
-    record_property("wi", "AC-notes-012")
-    status, created, _ = _post_colored_note(api, "yellow")
-    assert status == 201  # AC-notes-012/1
-    assert created.get("color") == "yellow"  # AC-notes-012/2
-    status, read = api.get(f"/notes/{created['id']}")
-    assert status == 200 and read.get("color") == "yellow"  # AC-notes-012/3
-
-
-def test_AC_notes_013_color_in_list(api, record_property):
-    record_property("wi", "AC-notes-013")
-    status, created, _ = _post_colored_note(api, "blue")
-    assert status == 201
-    status, body = api.get("/notes")
-    assert status == 200
-    listed = {note["id"]: note for note in body["notes"]}
-    assert listed.get(created["id"], {}).get("color") == "blue"  # AC-notes-013/1
-
-
-def test_AC_notes_014_all_valid_colors(api, record_property):
-    record_property("wi", "AC-notes-014")
-    colors = ["yellow", "blue", "green", "red"]
-    responses = [_post_colored_note(api, color) for color in colors]
-    assert [status for status, _, _ in responses] == [201] * 4  # AC-notes-014/1
-    assert [body.get("color") for _, body, _ in responses] == colors  # AC-notes-014/2
-
-
-def test_AC_notes_015_uppercase_color(api, record_property):
-    record_property("wi", "AC-notes-015")
-    status, created, _ = _post_colored_note(api, "Green")
-    assert status == 201  # AC-notes-015/1
-    assert created.get("color") == "green"  # AC-notes-015/2
-
-
-def test_AC_notes_016_note_without_color(api, record_property):
-    record_property("wi", "AC-notes-016")
-    status, created = api.post("/notes", {"text": f"renksiz not {uuid.uuid4().hex[:8]}"})
-    assert status == 201  # AC-notes-016/1
-    assert "color" not in created  # AC-notes-016/2
-    status, read = api.get(f"/notes/{created['id']}")
-    assert status == 200 and "color" not in read  # AC-notes-016/3
-
-
-def test_AC_notes_017_null_color(api, record_property):
-    record_property("wi", "AC-notes-017")
-    status, created, _ = _post_colored_note(api, None)
-    assert status == 201  # AC-notes-017/1
-    assert "color" not in created  # AC-notes-017/2
-
-
-def test_AC_notes_018_unlisted_color_rejected(api, record_property):
-    record_property("wi", "AC-notes-018")
-    status, body, text = _post_colored_note(api, "purple")
-    assert status == 400  # AC-notes-018/1
-    assert body.get("error") == COLOR_ERROR  # AC-notes-018/2
-    assert "id" not in body  # AC-notes-018/3
-    assert text not in _listed_notes(api).values()  # AC-notes-018/4
-
-
-def test_AC_notes_019_non_string_or_blank_color_rejected(api, record_property):
-    record_property("wi", "AC-notes-019")
-    responses = [_post_colored_note(api, color) for color in (5, ["red"], "", "   ")]
-    assert [status for status, _, _ in responses] == [400] * 4  # AC-notes-019/1
-    assert [body.get("error") for _, body, _ in responses] == [COLOR_ERROR] * 4  # AC-notes-019/2
-
-
 def _create_exact_note(api, text, **fields):
     """Metni senaryoda yazdığı gibi olan bir not oluşturur."""
     status, created = api.post("/notes", {"text": text, **fields})
@@ -308,16 +232,6 @@ def test_AC_notes_027_query_longer_than_note_limit(api, record_property):
     assert body["notes"] == []  # AC-notes-027/2
 
 
-def test_AC_notes_028_color_is_kept_but_not_searched(api, record_property):
-    record_property("wi", "AC-notes-028")
-    _delete_all_notes(api)
-    note = _create_exact_note(api, "süt al", color="blue")
-    by_text = _found_notes(api, "süt")
-    status, by_color = _search(api, "blue")
-    assert by_text.get(note["id"], {}).get("color") == "blue"  # AC-notes-028/1
-    assert status == 200 and by_color["notes"] == []  # AC-notes-028/2
-
-
 def _note_count(api):
     """`GET /notes` cevabındaki `count` değeri."""
     status, body = api.get("/notes")
@@ -372,7 +286,7 @@ def test_AC_notes_033_search_counts_matching_notes(api, record_property):
 
 def test_AC_notes_034_delete_all_notes(api, record_property):
     record_property("wi", "AC-notes-034")
-    created = [_create_note(api, "toplu silinecek"), _create_exact_note(api, "toplu silinecek renkli", color="blue")]
+    created = [_create_note(api, "toplu silinecek birinci"), _create_note(api, "toplu silinecek ikinci")]
     status, body = api.delete("/notes")
     assert status == 204  # AC-notes-034/1
     assert body is None  # AC-notes-034/2
@@ -454,16 +368,6 @@ def test_AC_notes_040_edited_note_in_list_and_search(api, record_property):
     assert body.get("count") == count_before  # AC-notes-040/2
     assert first["id"] in _found_notes(api, "ekmek")  # AC-notes-040/3
     assert first["id"] not in _found_notes(api, "süt")  # AC-notes-040/4
-
-
-def test_AC_notes_041_edit_keeps_color(api, record_property):
-    record_property("wi", "AC-notes-041")
-    status, note = api.post("/notes", {"text": f"mavi not {uuid.uuid4().hex[:8]}", "color": "blue"})
-    assert status == 201
-    status, body = _patch(api, note["id"], {"text": "yeni metin", "color": "red"})
-    assert status == 200  # AC-notes-041/1
-    assert body.get("color") == "blue"  # AC-notes-041/2
-    assert _read_note(api, note["id"]).get("color") == "blue"  # AC-notes-041/3
 
 
 def test_AC_notes_042_edit_with_empty_or_invalid_text(api, record_property):
@@ -674,3 +578,39 @@ def test_AC_notes_059_edit_keeps_tags(api, record_property):
     status, listing = _by_tag(api, "ev")
     assert status == 200
     assert note["id"] in [found["id"] for found in listing["notes"]]  # AC-notes-059/4
+
+
+def _post_colored_note(api, color):
+    """-> (status, cevap gövdesi)"""
+    status, body = api.post("/notes", {"text": f"renk gönderilen not {uuid.uuid4().hex[:8]}", "color": color})
+    return status, body or {}
+
+
+def test_AC_notes_069_sent_color_is_ignored(api, record_property):
+    record_property("wi", "AC-notes-069")
+    status, created = _post_colored_note(api, "yellow")
+    assert status == 201  # AC-notes-069/1
+    assert "color" not in created  # AC-notes-069/2
+    status, read = api.get(f"/notes/{created['id']}")
+    assert status == 200 and "color" not in read  # AC-notes-069/3
+    status, body = api.get("/notes")
+    assert status == 200
+    listed = {note["id"]: note for note in body["notes"]}
+    assert created["id"] in listed and "color" not in listed[created["id"]]  # AC-notes-069/4
+
+
+def test_AC_notes_070_formerly_invalid_colors_are_accepted(api, record_property):
+    record_property("wi", "AC-notes-070")
+    responses = [_post_colored_note(api, color) for color in ("purple", 5, ["red"], "", None)]
+    assert [status for status, _ in responses] == [201] * 5  # AC-notes-070/1
+    assert ["color" in body for _, body in responses] == [False] * 5  # AC-notes-070/2
+
+
+def test_AC_notes_071_edit_ignores_color(api, record_property):
+    record_property("wi", "AC-notes-071")
+    status, note = _post_colored_note(api, "blue")
+    assert status == 201
+    status, body = _patch(api, note["id"], {"text": "yeni metin", "color": "red"})
+    assert status == 200  # AC-notes-071/1
+    assert body.get("text") == "yeni metin"  # AC-notes-071/2
+    assert "color" not in body  # AC-notes-071/3

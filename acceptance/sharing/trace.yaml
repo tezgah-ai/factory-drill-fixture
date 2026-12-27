@@ -52,23 +52,12 @@ scenarios:
         test: test_AC_sharing_005_read_note_from_link
         file: acceptance/sharing/test_sharing.py
       - line: 3
-        kind: positive
+        kind: negative
         test: test_AC_sharing_005_read_note_from_link
         file: acceptance/sharing/test_sharing.py
       - line: 4
         kind: negative
         test: test_AC_sharing_005_read_note_from_link
-        file: acceptance/sharing/test_sharing.py
-  AC-sharing-006:
-    level: api
-    then:
-      - line: 1
-        kind: positive
-        test: test_AC_sharing_006_read_note_without_color_from_link
-        file: acceptance/sharing/test_sharing.py
-      - line: 2
-        kind: negative
-        test: test_AC_sharing_006_read_note_without_color_from_link
         file: acceptance/sharing/test_sharing.py
   AC-sharing-007:
     level: api
