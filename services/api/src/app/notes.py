@@ -31,6 +31,16 @@ class InvalidColor(ValueError):
     pass
 
 
+def _clean_text(text: str) -> str:
+    """Oluşturma ve düzenlemenin ortak metin kuralları; kırpılmış metni verir."""
+    if not isinstance(text, str) or not text.strip():
+        raise EmptyNote("Not metni boş olamaz")
+    text = text.strip()
+    if len(text) > MAX_TEXT_LENGTH:
+        raise NoteTooLong(f"Not en fazla {MAX_TEXT_LENGTH} karakter olabilir")
+    return text
+
+
 class NoteStore:
     def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
         self._clock = clock
@@ -40,11 +50,7 @@ class NoteStore:
         self._lock = threading.Lock()
 
     def create(self, text: str, color: str | None = None) -> dict:
-        if not isinstance(text, str) or not text.strip():
-            raise EmptyNote("Not metni boş olamaz")
-        text = text.strip()
-        if len(text) > MAX_TEXT_LENGTH:
-            raise NoteTooLong(f"Not en fazla {MAX_TEXT_LENGTH} karakter olabilir")
+        text = _clean_text(text)
         if color is not None:
             if not isinstance(color, str) or color.lower() not in COLORS:
                 raise InvalidColor("Renk yellow, blue, green ya da red olmalı")
@@ -72,6 +78,19 @@ class NoteStore:
         """Metninde ifade geçen notları oluşturulma sırasıyla verir."""
         needle = _fold(query.strip())
         return [note for note in self.list_all() if needle in _fold(note["text"])]
+
+    def update_text(self, note_id: int, text: str) -> dict | None:
+        """Notun metnini değiştirir; not yoksa None döner. Oluşturulma zamanı değişmez."""
+        text = _clean_text(text)
+        with self._lock:
+            self._purge_expired()
+            note = self._notes.get(note_id)
+            if note is None:
+                return None
+            # Daha önce döndürülen sözlük değişmesin diye yenisi yazılır; sıradaki yeri korunur.
+            updated = {**note, "text": text}
+            self._notes[note_id] = updated
+        return updated
 
     def delete(self, note_id: int) -> bool:
         with self._lock:
