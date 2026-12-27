@@ -1,0 +1,187 @@
+schema: factory/trace@1
+scenarios:
+  AC-sharing-001:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_001_create_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_001_create_share_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-002:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_002_sharing_again_returns_same_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_002_sharing_again_returns_same_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-003:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_003_each_note_has_its_own_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-004:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_004_share_missing_note
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_004_share_missing_note
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-005:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_005_read_note_from_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_005_read_note_from_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 3
+        kind: positive
+        test: test_AC_sharing_005_read_note_from_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 4
+        kind: negative
+        test: test_AC_sharing_005_read_note_from_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-006:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_006_read_note_without_color_from_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: negative
+        test: test_AC_sharing_006_read_note_without_color_from_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-007:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_007_link_of_deleted_note
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_007_link_of_deleted_note
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-008:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_008_link_after_delete_all
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_008_link_after_delete_all
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-009:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_009_unknown_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_009_unknown_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-010:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_010_link_is_read_only
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_010_link_is_read_only
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-011:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: negative
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 3
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 4
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 5
+        kind: positive
+        test: test_AC_sharing_011_revoke_share_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-012:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 3
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 4
+        kind: positive
+        test: test_AC_sharing_012_sharing_after_revoke_gives_new_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-013:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_013_revoke_without_active_link
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_013_revoke_without_active_link
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-014:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_014_revoke_link_of_missing_note
+        file: acceptance/sharing/test_sharing.py
+      - line: 2
+        kind: positive
+        test: test_AC_sharing_014_revoke_link_of_missing_note
+        file: acceptance/sharing/test_sharing.py
+  AC-sharing-015:
+    level: api
+    then:
+      - line: 1
+        kind: positive
+        test: test_AC_sharing_015_revoke_keeps_other_links
+        file: acceptance/sharing/test_sharing.py
