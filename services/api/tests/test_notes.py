@@ -1162,3 +1162,210 @@ def test_editing_a_note_keeps_its_place_in_newest_first_order(clock, record_prop
     assert store.list_all() == [second, edited]
     assert store.search("süt") == [second, edited]
     assert store.filter_by_tag("ev") == [second, edited]
+
+
+def _pin_in_store(store, note_id):
+    """-> sabitlenen not ya da not yoksa None. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "pin"):
+        pytest.fail("NoteStore henüz `pin` metodunu sunmuyor")
+    return store.pin(note_id)
+
+
+def _unpin_in_store(store, note_id):
+    """-> not varsa True, yoksa False. İşlem yokken test error değil failure verir."""
+    if not hasattr(store, "unpin"):
+        pytest.fail("NoteStore henüz `unpin` metodunu sunmuyor")
+    return store.unpin(note_id)
+
+
+def test_pin_and_unpin_set_and_remove_the_pinned_field(record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = NoteStore()
+    note_id = store.create("a", tags=["ev"])["id"]
+    plain = {"id": note_id, "text": "a", "tags": ["ev"]}
+    pinned = {**plain, "pinned": True}
+    assert _pin_in_store(store, note_id) == pinned
+    assert _pin_in_store(store, note_id) == pinned
+    assert store.get(note_id) == pinned
+    assert _unpin_in_store(store, note_id) is True
+    assert store.get(note_id) == plain
+    # Sabit olmayan notta kaldırma da başarılıdır.
+    assert _unpin_in_store(store, note_id) is True
+    assert store.get(note_id) == plain
+
+
+def test_pinned_notes_have_no_count_limit(record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = NoteStore()
+    ids = [store.create("a")["id"] for _ in range(100)]
+    for note_id in ids:
+        _pin_in_store(store, note_id)
+    assert [note.get("pinned") for note in store.list_all()] == [True] * 100
+
+
+def test_pin_and_unpin_do_not_mutate_returned_notes(record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = NoteStore()
+    created = store.create("a")
+    note_id = created["id"]
+    original = {"id": note_id, "text": "a"}
+    listed = store.list_all()
+    pinned = _pin_in_store(store, note_id)
+    assert created == original
+    assert listed == [original]
+    _unpin_in_store(store, note_id)
+    assert pinned == {**original, "pinned": True}
+
+
+def test_update_text_keeps_pin(record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = NoteStore()
+    note_id = store.create("a")["id"]
+    _pin_in_store(store, note_id)
+    expected = {"id": note_id, "text": "b", "pinned": True}
+    assert store.update_text(note_id, "b") == expected
+    assert store.get(note_id) == expected
+
+
+def test_pin_and_unpin_of_missing_note_report_not_found(record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = NoteStore()
+    deleted_id = store.create("a")["id"]
+    store.delete(deleted_id)
+    for note_id in (deleted_id, deleted_id + 1):
+        assert _pin_in_store(store, note_id) is None
+        assert _unpin_in_store(store, note_id) is False
+        assert store.get(note_id) is None
+    assert store.list_all() == []
+
+
+@pytest.mark.parametrize(
+    "operation, not_found",
+    [(_pin_in_store, None), (_unpin_in_store, False)],
+    ids=["pin", "unpin"],
+)
+def test_pin_and_unpin_of_expired_note_report_not_found(operation, not_found, clock, record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = _clocked_store(clock)
+    created_at = clock.now
+    note_id = store.create("a")["id"]
+    clock.now += 30 * DAY
+    # İşlem, süresi dolan nota dokunan ilk işlemdir.
+    assert operation(store, note_id) is not_found
+    clock.now = created_at
+    assert store.get(note_id) is None
+
+
+def test_concurrent_pin_and_delete_do_not_restore_notes(record_property):
+    record_property("wi", "add-note-pin#1.1")
+    store = NoteStore()
+    for _ in range(20):
+        ids = [store.create("a")["id"] for _ in range(100)]
+        barrier = threading.Barrier(3)
+
+        def change(operation):
+            barrier.wait(timeout=10)
+            for note_id in ids:
+                operation(store, note_id)
+
+        operations = (_pin_in_store, _unpin_in_store, lambda target, note_id: target.delete(note_id))
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            list(pool.map(change, operations))
+        assert store.list_all() == []
+
+
+def test_pinned_notes_come_first_in_every_listing(clock, record_property):
+    record_property("wi", "add-note-pin#1.2")
+    store = _clocked_store(clock)
+    ids = []
+    for text in ("süt 1", "süt 2", "süt 3", "süt 4"):
+        ids.append(store.create(text, tags=["ev"])["id"])
+        clock.now += DAY
+    # Sabitleme sırası sonucu etkilemez; her grupta en yeni oluşturulan önce gelir.
+    _pin_in_store(store, ids[2])
+    _pin_in_store(store, ids[0])
+    expected = [ids[2], ids[0], ids[3], ids[1]]
+    for notes in (store.list_all(), store.search("süt"), store.filter_by_tag("ev")):
+        assert [note["id"] for note in notes] == expected
+    _unpin_in_store(store, ids[0])
+    expected = [ids[2], ids[3], ids[1], ids[0]]
+    for notes in (store.list_all(), store.search("süt"), store.filter_by_tag("ev")):
+        assert [note["id"] for note in notes] == expected
+
+
+@pytest.mark.parametrize(
+    "params",
+    [{}, {"q": "süt"}, {"tag": "ev"}, {"q": "süt", "tag": "ev"}],
+    ids=["list", "search", "tag", "search_and_tag"],
+)
+def test_get_notes_returns_pinned_notes_first(params, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-pin#1.2")
+    _serve_clocked_store(clock, monkeypatch)
+    first, second, third = [
+        request_json("POST", "/notes", {"text": text, "tags": ["ev"]})[1]
+        for text in ("süt al", "süt iade et", "süt raporu")
+    ]
+    assert request_json("POST", f"/notes/{first['id']}/pin")[0] == 200
+    path = "/notes?" + urlencode(params) if params else "/notes"
+    expected = [{**first, "pinned": True}, third, second]
+    assert request_json("GET", path) == (200, {"notes": expected, "count": 3})
+
+
+def test_pin_routes(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-pin#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}"
+    pinned = {**note, "pinned": True}
+    assert request_json("POST", f"{path}/pin") == (200, pinned)
+    assert request_json("POST", f"{path}/pin") == (200, pinned)
+    assert request_json("GET", path) == (200, pinned)
+    assert request_json("DELETE", f"{path}/pin") == (204, None)
+    assert request_json("DELETE", f"{path}/pin") == (204, None)
+    assert request_json("GET", path) == (200, note)
+
+
+@pytest.mark.parametrize("method", ["POST", "DELETE"])
+def test_pin_routes_with_missing_note_return_404(method, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-pin#1.3")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    assert request_json(method, f"/notes/{note['id'] + 1}/pin") == NOT_FOUND
+    clock.now += 30 * DAY
+    assert request_json(method, f"/notes/{note['id']}/pin") == NOT_FOUND
+
+
+def test_pinned_note_expires_and_pinning_does_not_extend_lifetime(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-pin#1.4")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}"
+    clock.now += 29 * DAY
+    assert request_json("POST", f"{path}/pin") == (200, {**note, "pinned": True})
+    clock.now += DAY - 1
+    assert request_json("GET", path) == (200, {**note, "pinned": True})
+    clock.now += 1
+    assert request_json("GET", path) == NOT_FOUND
+    assert request_json("GET", "/notes") == (200, {"notes": [], "count": 0})
+
+
+def test_shared_pinned_note_has_no_pinned_field(clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-pin#1.5")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "süt al"})
+    assert request_json("POST", f"/notes/{note['id']}/pin")[0] == 200
+    status, share = request_json("POST", f"/notes/{note['id']}/share")
+    assert status == 201
+    assert request_json("GET", share["path"]) == (200, {"text": "süt al"})
+
+
+@pytest.mark.parametrize("delete_all", [False, True], ids=["delete", "delete_all"])
+def test_delete_removes_pinned_notes(delete_all, clock, monkeypatch, request_json, record_property):
+    record_property("wi", "add-note-pin#1.5")
+    _serve_clocked_store(clock, monkeypatch)
+    _, note = request_json("POST", "/notes", {"text": "a"})
+    path = f"/notes/{note['id']}"
+    assert request_json("POST", f"{path}/pin")[0] == 200
+    assert request_json("DELETE", "/notes" if delete_all else path) == (204, None)
+    assert request_json("GET", path) == NOT_FOUND
+    assert request_json("GET", "/notes") == (200, {"notes": [], "count": 0})

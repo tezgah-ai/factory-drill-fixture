@@ -614,3 +614,130 @@ def test_AC_notes_071_edit_ignores_color(api, record_property):
     assert status == 200  # AC-notes-071/1
     assert body.get("text") == "yeni metin"  # AC-notes-071/2
     assert "color" not in body  # AC-notes-071/3
+
+
+def _pin(api, note_id):
+    """-> (status, cevap gövdesi)"""
+    status, body = api.call("POST", f"/notes/{note_id}/pin")
+    return status, body or {}
+
+
+def _unpin(api, note_id):
+    """-> (status, cevap gövdesi ya da None)"""
+    return api.delete(f"/notes/{note_id}/pin")
+
+
+def _pin_note(api, note_id):
+    """GIVEN adımı: notu sabitler."""
+    status, _ = _pin(api, note_id)
+    assert status == 200
+
+
+def _listed_ids(api, path="/notes"):
+    status, body = api.get(path)
+    assert status == 200
+    return [note["id"] for note in body["notes"]]
+
+
+def test_AC_notes_060_pin_note(api, record_property):
+    record_property("wi", "AC-notes-060")
+    note = _create_note(api, "sabitlenecek")
+    status, body = _pin(api, note["id"])
+    assert status == 200  # AC-notes-060/1
+    assert body.get("pinned") is True  # AC-notes-060/2
+    assert _read_note(api, note["id"]).get("pinned") is True  # AC-notes-060/3
+
+
+def test_AC_notes_061_pinned_note_is_listed_first(api, record_property):
+    record_property("wi", "AC-notes-061")
+    milk = _create_exact_note(api, "süt al")
+    bill = _create_exact_note(api, "fatura öde")
+    meeting = _create_exact_note(api, "toplantı")
+    _pin_note(api, milk["id"])
+    status, body = api.get("/notes")
+    assert status == 200
+    ids = [note["id"] for note in body["notes"]]
+    listed = {note["id"]: note for note in body["notes"]}
+    assert ids.index(milk["id"]) < min(ids.index(meeting["id"]), ids.index(bill["id"]))  # AC-notes-061/1
+    assert ids.index(meeting["id"]) < ids.index(bill["id"])  # AC-notes-061/2
+    assert listed[milk["id"]].get("pinned") is True  # AC-notes-061/3
+    assert "pinned" not in listed[meeting["id"]]  # AC-notes-061/4
+    assert body.get("count") == len(body["notes"])  # AC-notes-061/5
+
+
+def test_AC_notes_062_several_pinned_notes(api, record_property):
+    record_property("wi", "AC-notes-062")
+    one, two, three, four = [_create_exact_note(api, text) for text in ("bir", "iki", "üç", "dört")]
+    for note in (two, three, one):
+        _pin_note(api, note["id"])
+    ids = _listed_ids(api)
+    assert ids.index(three["id"]) < ids.index(two["id"])  # AC-notes-062/1
+    assert ids.index(two["id"]) < ids.index(one["id"])  # AC-notes-062/2
+    assert ids.index(one["id"]) < ids.index(four["id"])  # AC-notes-062/3
+
+
+def test_AC_notes_063_unpin_note(api, record_property):
+    record_property("wi", "AC-notes-063")
+    milk = _create_exact_note(api, "süt al")
+    meeting = _create_exact_note(api, "toplantı")
+    _pin_note(api, milk["id"])
+    status, body = _unpin(api, milk["id"])
+    assert status == 204  # AC-notes-063/1
+    assert body is None  # AC-notes-063/2
+    ids = _listed_ids(api)
+    assert ids.index(meeting["id"]) < ids.index(milk["id"])  # AC-notes-063/3
+    assert "pinned" not in _read_note(api, milk["id"])  # AC-notes-063/4
+
+
+def test_AC_notes_064_repeated_pin_and_unpin(api, record_property):
+    record_property("wi", "AC-notes-064")
+    pinned = _create_note(api, "zaten sabit")
+    unpinned = _create_note(api, "sabit olmayan")
+    _pin_note(api, pinned["id"])
+    post_status, post_body = _pin(api, pinned["id"])
+    delete_status, _ = _unpin(api, unpinned["id"])
+    assert post_status == 200  # AC-notes-064/1
+    assert post_body.get("pinned") is True  # AC-notes-064/2
+    assert delete_status == 204  # AC-notes-064/3
+    assert {pinned["id"], unpinned["id"]} <= set(_listed_ids(api))  # AC-notes-064/4
+
+
+def test_AC_notes_065_pin_missing_note(api, record_property):
+    record_property("wi", "AC-notes-065")
+    deleted = _create_note(api, "silinip sabitlenecek")
+    status, _ = api.delete(f"/notes/{deleted['id']}")
+    assert status == 204
+    missing_ids = (deleted["id"] + 1_000_000, deleted["id"])
+    responses = [request(api, note_id) for note_id in missing_ids for request in (_pin, _unpin)]
+    assert [status for status, _ in responses] == [404] * 4  # AC-notes-065/1
+    assert [(body or {}).get("error") for _, body in responses] == ["Not bulunamadı"] * 4  # AC-notes-065/2
+
+
+def test_AC_notes_066_edit_keeps_pin(api, record_property):
+    record_property("wi", "AC-notes-066")
+    note = _create_note(api, "sabitlenip düzenlenecek")
+    _pin_note(api, note["id"])
+    status, body = _patch(api, note["id"], {"text": "yeni metin", "pinned": False})
+    assert status == 200  # AC-notes-066/1
+    assert body.get("pinned") is True  # AC-notes-066/2
+    assert _read_note(api, note["id"]).get("pinned") is True  # AC-notes-066/3
+
+
+def test_AC_notes_067_pinned_note_first_in_search(api, record_property):
+    record_property("wi", "AC-notes-067")
+    phrase = uuid.uuid4().hex
+    first = _create_exact_note(api, f"birinci {phrase}")
+    second = _create_exact_note(api, f"ikinci {phrase}")
+    _pin_note(api, first["id"])
+    ids = _listed_ids(api, "/notes?" + urlencode({"q": phrase}))
+    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-067/1
+
+
+def test_AC_notes_068_pinned_note_first_in_tag_list(api, record_property):
+    record_property("wi", "AC-notes-068")
+    tag = _unique_tag()
+    first = _create_exact_note(api, "etiketli birinci", tags=[tag])
+    second = _create_exact_note(api, "etiketli ikinci", tags=[tag])
+    _pin_note(api, first["id"])
+    ids = _listed_ids(api, "/notes?" + urlencode({"tag": tag}))
+    assert ids.index(first["id"]) < ids.index(second["id"])  # AC-notes-068/1
