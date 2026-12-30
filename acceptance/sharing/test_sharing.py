@@ -190,30 +190,3 @@ def test_AC_sharing_015_revoke_keeps_other_links(api, record_property):
     _unshare(api, first["id"])
     status, _ = _get(api, second_path)
     assert status == 200  # AC-sharing-015/1
-
-
-def _shared_deleted_and_restored_note(api, label):
-    """GIVEN adımı: paylaşılıp silinmiş ve geri getirilmiş not. -> (not, eski paylaşım adresi)"""
-    note = _create_note(api, _unique_text(label))
-    path = _shared_path(api, note["id"])
-    status, _ = api.delete(f"/notes/{note['id']}")
-    assert status == 204
-    status, _ = api.call("POST", f"/trash/{note['id']}/restore")
-    assert status == 200
-    return note, path
-
-
-def test_AC_sharing_016_restore_does_not_revive_old_link(api, record_property):
-    record_property("wi", "AC-sharing-016")
-    _, old_path = _shared_deleted_and_restored_note(api, "eski linki canlanmayacak")
-    status, body = _get(api, old_path)
-    assert status == 404  # AC-sharing-016/1
-    assert body.get("error") == NOT_FOUND_ERROR  # AC-sharing-016/2
-
-
-def test_AC_sharing_017_sharing_restored_note_gives_new_link(api, record_property):
-    record_property("wi", "AC-sharing-017")
-    note, old_path = _shared_deleted_and_restored_note(api, "yeniden paylaşılacak")
-    status, body = _share(api, note["id"])
-    assert status == 201  # AC-sharing-017/1
-    assert body.get("path") != old_path  # AC-sharing-017/2

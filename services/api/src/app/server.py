@@ -91,16 +91,6 @@ def delete_all_notes(match, body, query):
     return 204, None
 
 
-def list_trash(match, body, query):
-    notes = STORE.list_trash()
-    return 200, {"notes": notes, "count": len(notes)}
-
-
-def restore_note(match, body, query):
-    note = STORE.restore(int(match.group(1)))
-    return (200, note) if note else (404, {"error": "Not bulunamadı"})
-
-
 def pin_note(match, body, query):
     note = STORE.pin(int(match.group(1)))
     return (200, note) if note else (404, {"error": "Not bulunamadı"})
@@ -159,8 +149,6 @@ ROUTES = [
     ("PATCH", re.compile(r"^/notes/(\d+)$"), update_note),
     ("DELETE", re.compile(r"^/notes/(\d+)$"), delete_note),
     ("DELETE", re.compile(r"^/notes$"), delete_all_notes),
-    ("GET", re.compile(r"^/trash$"), list_trash),
-    ("POST", re.compile(r"^/trash/(\d+)/restore$"), restore_note),
     ("POST", re.compile(r"^/notes/(\d+)/pin$"), pin_note),
     ("DELETE", re.compile(r"^/notes/(\d+)/pin$"), unpin_note),
     ("POST", re.compile(r"^/notes/(\d+)/share$"), share_note),

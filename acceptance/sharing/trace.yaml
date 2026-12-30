@@ -174,25 +174,3 @@ scenarios:
         kind: positive
         test: test_AC_sharing_015_revoke_keeps_other_links
         file: acceptance/sharing/test_sharing.py
-  AC-sharing-016:
-    level: api
-    then:
-      - line: 1
-        kind: positive
-        test: test_AC_sharing_016_restore_does_not_revive_old_link
-        file: acceptance/sharing/test_sharing.py
-      - line: 2
-        kind: positive
-        test: test_AC_sharing_016_restore_does_not_revive_old_link
-        file: acceptance/sharing/test_sharing.py
-  AC-sharing-017:
-    level: api
-    then:
-      - line: 1
-        kind: positive
-        test: test_AC_sharing_017_sharing_restored_note_gives_new_link
-        file: acceptance/sharing/test_sharing.py
-      - line: 2
-        kind: positive
-        test: test_AC_sharing_017_sharing_restored_note_gives_new_link
-        file: acceptance/sharing/test_sharing.py
