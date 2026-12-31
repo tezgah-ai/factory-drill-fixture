@@ -1,0 +1,2 @@
+"""Deneme C."""
+DEGER = "C"
